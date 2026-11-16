@@ -1,0 +1,98 @@
+---
+import ShowcaseLayout from '../layouts/ShowcaseLayout.astro';
+---
+
+<ShowcaseLayout title="Planning Poker · Component showcase">
+  <main>
+    <header>
+      <p class="eyebrow text-label-sm">Planning Poker Design System</p>
+      <h1 class="text-heading-lg">Component showcase</h1>
+      <p class="intro text-body-md">
+        A simple space to build and preview reusable Astro components
+        using the existing design tokens.
+      </p>
+    </header>
+
+    <section aria-labelledby="components-heading">
+      <h2 id="components-heading" class="text-heading-md">Components</h2>
+      <p>No components yet. Future previews will appear here.</p>
+      <p class="hint text-body-sm">
+        Add reusable components to <code>src/components/</code>, then import
+        them into <code>src/pages/index.astro</code> to preview them.
+      </p>
+    </section>
+
+    <footer class="text-body-sm">
+      <p>
+        Foundation tokens are loaded globally from <code>tokens/index.css</code>.
+        The original <code>preview.html</code> remains available to open directly
+        for the full foundation reference.
+      </p>
+    </footer>
+  </main>
+</ShowcaseLayout>
+
+<style>
+  main {
+    width: min(100%, 64rem);
+    margin-inline: auto;
+    padding: var(--spacing-48) var(--spacing-24);
+  }
+
+  header {
+    margin-bottom: var(--spacing-40);
+  }
+
+  h1,
+  h2,
+  p {
+    margin: 0;
+  }
+
+  h1 {
+    margin-bottom: var(--spacing-16);
+  }
+
+  .eyebrow {
+    margin-bottom: var(--spacing-12);
+    color: var(--color-text-secondary);
+  }
+
+  .intro {
+    max-width: 40rem;
+  }
+
+  section {
+    padding: var(--spacing-24);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-lg);
+    background: var(--color-background-cards);
+  }
+
+  section > * + * {
+    margin-top: var(--spacing-12);
+  }
+
+  .hint,
+  footer {
+    color: var(--color-text-secondary);
+  }
+
+  footer {
+    margin-top: var(--spacing-32);
+  }
+
+  code {
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 30rem) {
+    main {
+      padding: var(--spacing-32) var(--spacing-16);
+    }
+
+    section {
+      padding: var(--spacing-20);
+    }
+  }
+</style>

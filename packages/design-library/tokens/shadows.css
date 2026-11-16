@@ -1,0 +1,15 @@
+/*
+ * Source: Figma zDMpG9ZFF1ckkd9AcdBgKr, frame 190:10074.
+ * Each style contains one visible DROP_SHADOW with NORMAL blending.
+ * Syntax: offset-x offset-y blur spread color. Alpha is the effect opacity.
+ * RGB percentages are rounded to at most two decimals; alpha noise is removed.
+ * Focus colors use their equivalent 8-bit hex values.
+ */
+:root {
+  --shadow-elevation-sm: 0px 3px 6px 0px rgb(93.7% 92.5% 100%);
+  --shadow-button-hover: 0px 4px 10px 0px rgb(43.43% 34% 100% / 0.3);
+  --shadow-card-selected: 0px 0px 4px 4px rgb(66.3% 60.4% 100% / 0.25);
+  --shadow-modal: 0px 4px 30px -2px rgb(42% 38% 66.3% / 0.2);
+  --shadow-text-field-focus: 0px 0px 0px 4px #EFECFF;
+  --shadow-text-field-focus-error: 0px 0px 0px 4px #F6DFDF;
+}

@@ -1,0 +1,33 @@
+{
+  "name": "planning-poker-design-library",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.22.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "description": "Reusable Planning Poker design tokens and Astro UI components with a local development showcase.",
+  "exports": {
+    "./tokens": "./tokens/index.css",
+    "./tokens/*.css": "./tokens/*.css",
+    "./components/*.astro": "./src/components/*.astro"
+  },
+  "files": [
+    "tokens/",
+    "src/components/"
+  ],
+  "peerDependencies": {
+    "astro": "^7.4.0"
+  },
+  "devDependencies": {
+    "astro": "7.4.12",
+    "@astrojs/check": "^0.9.6",
+    "typescript": "^5.9.3"
+  }
+}

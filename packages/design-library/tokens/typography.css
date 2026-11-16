@@ -1,0 +1,300 @@
+/* Fonts load when this file is imported directly or through index.css.
+ * Only the Figma weights are requested; display=swap allows fallback while loading.
+ */
+@import url("https://fonts.googleapis.com/css2?family=Alfa+Slab+One:wght@400&family=Lobster:wght@400&family=Poppins:wght@400;500;600;700&display=swap");
+
+/* Source: Figma zDMpG9ZFF1ckkd9AcdBgKr, frame 238:14913.
+ * Names retain Figma hierarchy as lowercase, hyphen-separated CSS identifiers.
+ * Figma AUTO line height maps to normal; no numeric height has been invented.
+ * Percentage tracking converts to em: 3% / 100 = 0.03em; 0% = 0em.
+ */
+:root {
+  --font-family-poppins: "Poppins", sans-serif;
+  --font-family-lobster: "Lobster", cursive;
+  --font-family-alfa-slab-one: "Alfa Slab One", serif;
+
+  /* Display/Hero */
+  --text-display-hero-font-family: var(--font-family-lobster);
+  --text-display-hero-font-size: 80px;
+  --text-display-hero-font-weight: 400;
+  --text-display-hero-line-height: 80px;
+  --text-display-hero-letter-spacing: 0em;
+  --text-display-hero-text-transform: none;
+
+  /* Display/Welcome */
+  --text-display-welcome-font-family: var(--font-family-lobster);
+  --text-display-welcome-font-size: 36px;
+  --text-display-welcome-font-weight: 400;
+  --text-display-welcome-line-height: normal;
+  --text-display-welcome-letter-spacing: 0em;
+  --text-display-welcome-text-transform: none;
+
+  /* Heading/LG */
+  --text-heading-lg-font-family: var(--font-family-poppins);
+  --text-heading-lg-font-size: 32px;
+  --text-heading-lg-font-weight: 600;
+  --text-heading-lg-line-height: normal;
+  --text-heading-lg-letter-spacing: 0.03em;
+  --text-heading-lg-text-transform: none;
+
+  /* Heading/MD */
+  --text-heading-md-font-family: var(--font-family-poppins);
+  --text-heading-md-font-size: 20px;
+  --text-heading-md-font-weight: 500;
+  --text-heading-md-line-height: normal;
+  --text-heading-md-letter-spacing: 0em;
+  --text-heading-md-text-transform: none;
+
+  /* Body/MD */
+  --text-body-md-font-family: var(--font-family-poppins);
+  --text-body-md-font-size: 16px;
+  --text-body-md-font-weight: 400;
+  --text-body-md-line-height: 24px;
+  --text-body-md-letter-spacing: 0em;
+  --text-body-md-text-transform: none;
+
+  /* Body/SM */
+  --text-body-sm-font-family: var(--font-family-poppins);
+  --text-body-sm-font-size: 14px;
+  --text-body-sm-font-weight: 400;
+  --text-body-sm-line-height: normal;
+  --text-body-sm-letter-spacing: 0em;
+  --text-body-sm-text-transform: none;
+
+  /* Body/XS */
+  --text-body-xs-font-family: var(--font-family-poppins);
+  --text-body-xs-font-size: 12px;
+  --text-body-xs-font-weight: 400;
+  --text-body-xs-line-height: normal;
+  --text-body-xs-letter-spacing: 0em;
+  --text-body-xs-text-transform: none;
+
+  /* Body/XS SemiBold */
+  --text-body-xs-semibold-font-family: var(--font-family-poppins);
+  --text-body-xs-semibold-font-size: 12px;
+  --text-body-xs-semibold-font-weight: 600;
+  --text-body-xs-semibold-line-height: normal;
+  --text-body-xs-semibold-letter-spacing: 0em;
+  --text-body-xs-semibold-text-transform: none;
+
+  /* Card/Value LG */
+  --text-card-value-lg-font-family: var(--font-family-alfa-slab-one);
+  --text-card-value-lg-font-size: 48px;
+  --text-card-value-lg-font-weight: 400;
+  --text-card-value-lg-line-height: normal;
+  --text-card-value-lg-letter-spacing: 0em;
+  --text-card-value-lg-text-transform: none;
+
+  /* Card/Value SM */
+  --text-card-value-sm-font-family: var(--font-family-alfa-slab-one);
+  --text-card-value-sm-font-size: 34px;
+  --text-card-value-sm-font-weight: 400;
+  --text-card-value-sm-line-height: normal;
+  --text-card-value-sm-letter-spacing: 0em;
+  --text-card-value-sm-text-transform: none;
+
+  /* Label/SM */
+  --text-label-sm-font-family: var(--font-family-poppins);
+  --text-label-sm-font-size: 14px;
+  --text-label-sm-font-weight: 500;
+  --text-label-sm-line-height: 20px;
+  --text-label-sm-letter-spacing: 0em;
+  --text-label-sm-text-transform: none;
+
+  /* Avatar/LG */
+  --text-avatar-lg-font-family: var(--font-family-poppins);
+  --text-avatar-lg-font-size: 32px;
+  --text-avatar-lg-font-weight: 700;
+  --text-avatar-lg-line-height: 36px;
+  --text-avatar-lg-letter-spacing: 0em;
+  --text-avatar-lg-text-transform: none;
+
+  /* Avatar/SM */
+  --text-avatar-sm-font-family: var(--font-family-poppins);
+  --text-avatar-sm-font-size: 28px;
+  --text-avatar-sm-font-weight: 700;
+  --text-avatar-sm-line-height: 36px;
+  --text-avatar-sm-letter-spacing: 0em;
+  --text-avatar-sm-text-transform: none;
+
+  /* Button/LG */
+  --text-button-lg-font-family: var(--font-family-poppins);
+  --text-button-lg-font-size: 24px;
+  --text-button-lg-font-weight: 500;
+  --text-button-lg-line-height: normal;
+  --text-button-lg-letter-spacing: 0.03em;
+  --text-button-lg-text-transform: uppercase;
+
+  /* Button/SM */
+  --text-button-sm-font-family: var(--font-family-poppins);
+  --text-button-sm-font-size: 16px;
+  --text-button-sm-font-weight: 500;
+  --text-button-sm-line-height: 24px;
+  --text-button-sm-letter-spacing: 0.03em;
+  --text-button-sm-text-transform: uppercase;
+}
+
+/* Display/Hero */
+.text-display-hero {
+  font-style: normal;
+  font-family: var(--text-display-hero-font-family);
+  font-size: var(--text-display-hero-font-size);
+  font-weight: var(--text-display-hero-font-weight);
+  line-height: var(--text-display-hero-line-height);
+  letter-spacing: var(--text-display-hero-letter-spacing);
+  text-transform: var(--text-display-hero-text-transform);
+}
+
+/* Display/Welcome */
+.text-display-welcome {
+  font-style: normal;
+  font-family: var(--text-display-welcome-font-family);
+  font-size: var(--text-display-welcome-font-size);
+  font-weight: var(--text-display-welcome-font-weight);
+  line-height: var(--text-display-welcome-line-height);
+  letter-spacing: var(--text-display-welcome-letter-spacing);
+  text-transform: var(--text-display-welcome-text-transform);
+}
+
+/* Heading/LG */
+.text-heading-lg {
+  font-style: normal;
+  font-family: var(--text-heading-lg-font-family);
+  font-size: var(--text-heading-lg-font-size);
+  font-weight: var(--text-heading-lg-font-weight);
+  line-height: var(--text-heading-lg-line-height);
+  letter-spacing: var(--text-heading-lg-letter-spacing);
+  text-transform: var(--text-heading-lg-text-transform);
+}
+
+/* Heading/MD */
+.text-heading-md {
+  font-style: normal;
+  font-family: var(--text-heading-md-font-family);
+  font-size: var(--text-heading-md-font-size);
+  font-weight: var(--text-heading-md-font-weight);
+  line-height: var(--text-heading-md-line-height);
+  letter-spacing: var(--text-heading-md-letter-spacing);
+  text-transform: var(--text-heading-md-text-transform);
+}
+
+/* Body/MD */
+.text-body-md {
+  font-style: normal;
+  font-family: var(--text-body-md-font-family);
+  font-size: var(--text-body-md-font-size);
+  font-weight: var(--text-body-md-font-weight);
+  line-height: var(--text-body-md-line-height);
+  letter-spacing: var(--text-body-md-letter-spacing);
+  text-transform: var(--text-body-md-text-transform);
+}
+
+/* Body/SM */
+.text-body-sm {
+  font-style: normal;
+  font-family: var(--text-body-sm-font-family);
+  font-size: var(--text-body-sm-font-size);
+  font-weight: var(--text-body-sm-font-weight);
+  line-height: var(--text-body-sm-line-height);
+  letter-spacing: var(--text-body-sm-letter-spacing);
+  text-transform: var(--text-body-sm-text-transform);
+}
+
+/* Body/XS */
+.text-body-xs {
+  font-style: normal;
+  font-family: var(--text-body-xs-font-family);
+  font-size: var(--text-body-xs-font-size);
+  font-weight: var(--text-body-xs-font-weight);
+  line-height: var(--text-body-xs-line-height);
+  letter-spacing: var(--text-body-xs-letter-spacing);
+  text-transform: var(--text-body-xs-text-transform);
+}
+
+/* Body/XS SemiBold */
+.text-body-xs-semibold {
+  font-style: normal;
+  font-family: var(--text-body-xs-semibold-font-family);
+  font-size: var(--text-body-xs-semibold-font-size);
+  font-weight: var(--text-body-xs-semibold-font-weight);
+  line-height: var(--text-body-xs-semibold-line-height);
+  letter-spacing: var(--text-body-xs-semibold-letter-spacing);
+  text-transform: var(--text-body-xs-semibold-text-transform);
+}
+
+/* Card/Value LG */
+.text-card-value-lg {
+  font-style: normal;
+  font-family: var(--text-card-value-lg-font-family);
+  font-size: var(--text-card-value-lg-font-size);
+  font-weight: var(--text-card-value-lg-font-weight);
+  line-height: var(--text-card-value-lg-line-height);
+  letter-spacing: var(--text-card-value-lg-letter-spacing);
+  text-transform: var(--text-card-value-lg-text-transform);
+}
+
+/* Card/Value SM */
+.text-card-value-sm {
+  font-style: normal;
+  font-family: var(--text-card-value-sm-font-family);
+  font-size: var(--text-card-value-sm-font-size);
+  font-weight: var(--text-card-value-sm-font-weight);
+  line-height: var(--text-card-value-sm-line-height);
+  letter-spacing: var(--text-card-value-sm-letter-spacing);
+  text-transform: var(--text-card-value-sm-text-transform);
+}
+
+/* Label/SM */
+.text-label-sm {
+  font-style: normal;
+  font-family: var(--text-label-sm-font-family);
+  font-size: var(--text-label-sm-font-size);
+  font-weight: var(--text-label-sm-font-weight);
+  line-height: var(--text-label-sm-line-height);
+  letter-spacing: var(--text-label-sm-letter-spacing);
+  text-transform: var(--text-label-sm-text-transform);
+}
+
+/* Avatar/LG */
+.text-avatar-lg {
+  font-style: normal;
+  font-family: var(--text-avatar-lg-font-family);
+  font-size: var(--text-avatar-lg-font-size);
+  font-weight: var(--text-avatar-lg-font-weight);
+  line-height: var(--text-avatar-lg-line-height);
+  letter-spacing: var(--text-avatar-lg-letter-spacing);
+  text-transform: var(--text-avatar-lg-text-transform);
+}
+
+/* Avatar/SM */
+.text-avatar-sm {
+  font-style: normal;
+  font-family: var(--text-avatar-sm-font-family);
+  font-size: var(--text-avatar-sm-font-size);
+  font-weight: var(--text-avatar-sm-font-weight);
+  line-height: var(--text-avatar-sm-line-height);
+  letter-spacing: var(--text-avatar-sm-letter-spacing);
+  text-transform: var(--text-avatar-sm-text-transform);
+}
+
+/* Button/LG */
+.text-button-lg {
+  font-style: normal;
+  font-family: var(--text-button-lg-font-family);
+  font-size: var(--text-button-lg-font-size);
+  font-weight: var(--text-button-lg-font-weight);
+  line-height: var(--text-button-lg-line-height);
+  letter-spacing: var(--text-button-lg-letter-spacing);
+  text-transform: var(--text-button-lg-text-transform);
+}
+
+/* Button/SM */
+.text-button-sm {
+  font-style: normal;
+  font-family: var(--text-button-sm-font-family);
+  font-size: var(--text-button-sm-font-size);
+  font-weight: var(--text-button-sm-font-weight);
+  line-height: var(--text-button-sm-line-height);
+  letter-spacing: var(--text-button-sm-letter-spacing);
+  text-transform: var(--text-button-sm-text-transform);
+}

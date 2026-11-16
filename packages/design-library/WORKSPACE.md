@@ -1,0 +1,52 @@
+# Design library workspace
+
+This package was copied from the standalone `planning-poker-design-library`
+folder. The original folder is unchanged. `README.md`, `SETUP.md`, `preview.html`,
+all tokens, and all Astro showcase sources are preserved from that project.
+`SETUP.md` describes the original standalone setup; use the workspace commands
+below when working in this repository.
+
+## Development and validation
+
+From the repository root, run `npm ci` once, then:
+
+```sh
+npm run dev:design-library
+npm run check:design-library
+npm run build:design-library
+```
+
+Alternatively, use `npm run dev`, `npm run check`, or `npm run build` from this
+package directory. `npm run preview --workspace=planning-poker-design-library`
+serves the locally built showcase. The root lockfile manages all workspace
+installs; there is no separate package lockfile here.
+
+The showcase remains in this package's `src/pages/`, with its original layout
+and styles. It is development-only and is not part of the application's pages,
+production build, or deployment. Its local build output is `packages/design-library/dist/`.
+Dependencies, Astro metadata, build output, and logs are ignored by Git.
+
+## Reusable package surface
+
+The package name remains `planning-poker-design-library`. Explicit exports expose
+only tokens and future Astro components. A file allowlist limits package assets
+to `tokens/` and `src/components/`; showcase pages, layouts, styles, and built
+output are excluded. The package remains private, with no registry publishing
+configured. Astro is a peer dependency and a development dependency for the
+standalone showcase.
+
+When application integration is requested, add `"planning-poker-design-library":
+"*"` to the root application's dependencies and run `npm install` from the root.
+npm will link this local workspace. Tokens can then be imported in Astro:
+
+```astro
+---
+import 'planning-poker-design-library/tokens';
+// Or import an individual stylesheet:
+// import 'planning-poker-design-library/tokens/colors.css';
+---
+```
+
+Future components can live in `src/components/` and be imported using
+`planning-poker-design-library/components/ComponentName.astro`. No components
+have been added, and the application has no library dependency or imports yet.

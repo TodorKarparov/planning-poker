@@ -1,6 +1,6 @@
 # Planning poker PoC
 
-Two Astro static pages, a native WebSocket browser script, and one SQLite-backed Durable Object per room. No accounts, client router, hydrated framework, history, or external database. One npm package and one Wrangler configuration.
+Two Astro static pages, a native WebSocket browser script, and one SQLite-backed Durable Object per room. No accounts, client router, hydrated framework, history, or external database. An npm workspace with the application at the repository root, a separate design library package, and one Wrangler configuration.
 
 ## Setup and local use
 
@@ -124,3 +124,20 @@ The latest Safari pass at 1280 × 720 confirmed the full expanded deck, selected
 The recovery dialog's forced-outage/manual-retry flow still needs a browser retest: available native Safari controls did not provide a usable tab-scoped outage simulation. HTTP failure copy is covered by automated checks. Exact animation timing, physical phones, screen-reader speech, forced Durable Object hibernation and real alarm delivery remain unverified. The elapsed countdown was observed at 0:00 with manual reveal still available; precise five-minute timing was not measured. Exact Figma pixel fidelity is not claimed.
 
 A local Git repository exists on `main`. The intended remote is [TodorKarparov/planning-poker](https://github.com/TodorKarparov/planning-poker). Publishing remains pending: this workspace blocks local Git writes, and the GitHub connector write was cancelled. Nothing was deployed to Cloudflare by the agent.
+
+## Design library workspace
+
+The existing tokens, Astro showcase, and documentation live in
+[`packages/design-library/`](packages/design-library/WORKSPACE.md). Run `npm ci`
+at the repository root to install both workspaces using the shared lockfile.
+
+```sh
+npm run dev:design-library    # local showcase on Astro's printed URL
+npm run check:design-library
+npm run build:design-library  # validates the showcase in its own dist directory
+```
+
+The showcase is for local development only; it has no application routes and is
+not included in the application's build or Wrangler deployment. Application
+commands above continue to operate on the root application only. The application
+does not yet depend on or import the library.

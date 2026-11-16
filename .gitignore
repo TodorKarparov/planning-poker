@@ -4,3 +4,6 @@ dist/
 .wrangler/
 .env
 .dev.vars
+.DS_Store
+*.log
+*.tsbuildinfo
