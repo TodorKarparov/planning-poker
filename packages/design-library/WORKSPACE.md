@@ -48,5 +48,6 @@ import 'planning-poker-design-library/tokens';
 ```
 
 Future components can live in `src/components/` and be imported using
-`planning-poker-design-library/components/ComponentName.astro`. No components
-have been added, and the application has no library dependency or imports yet.
+`planning-poker-design-library/components/ComponentName.astro`. The first component,
+`Button.astro`, is documented in [BUTTON.md](BUTTON.md).
+The application has no library dependency or imports yet.

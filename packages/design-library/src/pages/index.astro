@@ -1,98 +1,124 @@
 ---
 import ShowcaseLayout from '../layouts/ShowcaseLayout.astro';
+import Button from '../components/Button.astro';
+
+const variants = ['primary', 'secondary'] as const;
+const sizes = ['lg', 'sm'] as const;
+const states = ['default', 'hover', 'pressed', 'disabled'] as const;
 ---
 
-<ShowcaseLayout title="Planning Poker · Component showcase">
+<ShowcaseLayout title="Planning Poker · Button showcase">
   <main>
     <header>
       <p class="eyebrow text-label-sm">Planning Poker Design System</p>
-      <h1 class="text-heading-lg">Component showcase</h1>
-      <p class="intro text-body-md">
-        A simple space to build and preview reusable Astro components
-        using the existing design tokens.
-      </p>
+      <h1 class="text-heading-lg">Button</h1>
+      <p class="text-body-md">Reusable native Astro buttons, using the original Figma foundations.</p>
+      <a href="https://www.figma.com/design/zDMpG9ZFF1ckkd9AcdBgKr/Planning-Poker-Design-System?node-id=60-12653">View the Figma reference</a>
     </header>
 
-    <section aria-labelledby="components-heading">
-      <h2 id="components-heading" class="text-heading-md">Components</h2>
-      <p>No components yet. Future previews will appear here.</p>
-      <p class="hint text-body-sm">
-        Add reusable components to <code>src/components/</code>, then import
-        them into <code>src/pages/index.astro</code> to preview them.
-      </p>
+    <aside class="contrast-note" aria-labelledby="contrast-heading">
+      <h2 id="contrast-heading" class="text-heading-md">Contrast issue · resolve before production</h2>
+      <p>The small primary button preserves Figma's 16px medium text in #FCFDFD on #9381FF.
+        Its default contrast is approximately 3.02:1, below the 4.5:1 target for normal text.
+        The lighter hover gradient also needs review. Colors have not been changed.</p>
+    </aside>
+
+    <section aria-labelledby="states-heading">
+      <h2 id="states-heading" class="text-heading-md">Appearance reference</h2>
+      <p>Default, hover, and pressed examples below are simulated with showcase-only CSS.
+        Disabled examples use the native disabled attribute. These previews have no artificial component state props.</p>
+      {variants.map(variant => (
+        <section class="variant" aria-labelledby={`${variant}-heading`}>
+          <h3 id={`${variant}-heading`} class="text-heading-md">{variant === 'primary' ? 'Primary' : 'Secondary'}</h3>
+          <div class="size-grid">
+            {sizes.map(size => (
+              <div class="size-group">
+                <h4 class="text-label-sm">{size === 'lg' ? 'Large · 80px' : 'Small · 52px'}</h4>
+                {states.map(state => (
+                  <div class="state-example">
+                    <span class="state-label text-label-sm">{state}</span>
+                    <div class="button-scroll">
+                      <Button variant={variant} size={size} disabled={state === 'disabled'}
+                        data-preview-state={state} tabindex={state === 'disabled' ? undefined : -1}>
+                        {variant} button
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
+    </section>
+
+    <section class="interactive" aria-labelledby="interactive-heading">
+      <h2 id="interactive-heading" class="text-heading-md">Try the real interactions</h2>
+      <p>Hover with a pointer, hold the mouse button to see the pressed state, or use Tab to focus
+        and Space or Enter to activate. Disabled buttons are skipped by keyboard navigation.</p>
+      <div class="interactive-buttons">
+        {variants.map(variant => sizes.map(size => (
+          <Button variant={variant} size={size} id={`try-${variant}-${size}`}
+            aria-describedby="interaction-note">{`${variant} ${size === 'lg' ? 'large' : 'small'}`}</Button>
+        )))}
+        <Button disabled>Disabled primary</Button>
+        <Button variant="secondary" size="sm" disabled>Disabled secondary</Button>
+      </div>
+      <p id="interaction-note" class="text-body-sm">These type="button" controls have no application action. Focus uses your browser's native outline.</p>
+    </section>
+
+    <section aria-labelledby="spec-heading">
+      <h2 id="spec-heading" class="text-heading-md">Implementation notes</h2>
+      <p>Large: 80px high, 44px horizontal padding. Small: 52px high, 28px horizontal padding.
+        Both use a 64px radius. Secondary borders are 3px and included within the height.
+        Width follows the label; state changes keep the same geometry.</p>
+      <p>Typography is Poppins Medium, 3% tracking and uppercase: 24px with normal line height
+        for large, 16px / 24px for small. No transitions or browser JavaScript are included.</p>
+      <p>Long-label wrapping, responsive size switching, icons, loading, and a custom focus design
+        are not specified. Narrow showcase columns scroll so the reference buttons retain their dimensions.</p>
     </section>
 
     <footer class="text-body-sm">
-      <p>
-        Foundation tokens are loaded globally from <code>tokens/index.css</code>.
-        The original <code>preview.html</code> remains available to open directly
-        for the full foundation reference.
-      </p>
+      <p>Development showcase only. Foundation tokens and the standalone preview.html remain available.</p>
     </footer>
   </main>
 </ShowcaseLayout>
 
 <style>
-  main {
-    width: min(100%, 64rem);
-    margin-inline: auto;
-    padding: var(--spacing-48) var(--spacing-24);
-  }
+  main { width: min(100%, 72rem); margin-inline: auto; padding: var(--spacing-48) var(--spacing-24); }
+  header { display: grid; gap: var(--spacing-12); margin-bottom: var(--spacing-32); }
+  h1, h2, h3, h4, p { margin: 0; }
+  .eyebrow, .state-label, footer { color: var(--color-text-secondary); }
+  main > section, .contrast-note { padding: var(--spacing-24); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-lg); background: var(--color-background-cards); margin-bottom: var(--spacing-24); }
+  main > section > * + *, .contrast-note > * + * { margin-top: var(--spacing-16); }
+  .contrast-note { border-color: var(--color-error-border); background: var(--color-error-background); }
+  .variant + .variant { margin-top: var(--spacing-40); }
+  .size-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-32); margin-top: var(--spacing-20); }
+  .size-group { min-width: 0; }
+  .state-example { margin-top: var(--spacing-20); }
+  .state-label { display: block; text-transform: capitalize; margin-bottom: var(--spacing-8); }
+  .button-scroll { overflow-x: auto; padding: var(--spacing-12) var(--spacing-8); }
+  .interactive-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-20); overflow-x: auto; padding: var(--spacing-12) var(--spacing-8); }
+  footer { margin-top: var(--spacing-32); }
 
-  header {
-    margin-bottom: var(--spacing-40);
+  /* Documentation only: these selectors never ship with Button.astro. */
+  .state-example :global(.pp-button[data-preview-state]) {
+    --_button-image: none;
+    --_button-shadow: none;
   }
+  .state-example :global(.pp-button--primary[data-preview-state]) { --_button-fill: var(--color-primary-main); }
+  .state-example :global(.pp-button--secondary[data-preview-state]) { --_button-fill: transparent; }
+  .state-example :global(.pp-button[data-preview-state='hover']) { --_button-shadow: var(--shadow-button-hover); }
+  .state-example :global(.pp-button--primary[data-preview-state='hover']) { --_button-image: var(--gradient-primary-button-hover); }
+  .state-example :global(.pp-button--secondary[data-preview-state='hover']),
+  .state-example :global(.pp-button--secondary[data-preview-state='pressed']) { --_button-fill: var(--color-primary-subtle); }
+  .state-example :global(.pp-button--primary[data-preview-state='pressed']) { --_button-shadow: var(--shadow-button-primary-pressed); }
+  .state-example :global(.pp-button--secondary[data-preview-state='pressed']) { --_button-shadow: var(--shadow-button-secondary-pressed); }
+  .state-example :global(.pp-button--primary[data-preview-state='disabled']) { --_button-fill: var(--color-border-cards); }
 
-  h1,
-  h2,
-  p {
-    margin: 0;
-  }
-
-  h1 {
-    margin-bottom: var(--spacing-16);
-  }
-
-  .eyebrow {
-    margin-bottom: var(--spacing-12);
-    color: var(--color-text-secondary);
-  }
-
-  .intro {
-    max-width: 40rem;
-  }
-
-  section {
-    padding: var(--spacing-24);
-    border: 1px solid var(--color-border-subtle);
-    border-radius: var(--radius-lg);
-    background: var(--color-background-cards);
-  }
-
-  section > * + * {
-    margin-top: var(--spacing-12);
-  }
-
-  .hint,
-  footer {
-    color: var(--color-text-secondary);
-  }
-
-  footer {
-    margin-top: var(--spacing-32);
-  }
-
-  code {
-    overflow-wrap: anywhere;
-  }
-
+  @media (max-width: 50rem) { .size-grid { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 30rem) {
-    main {
-      padding: var(--spacing-32) var(--spacing-16);
-    }
-
-    section {
-      padding: var(--spacing-20);
-    }
+    main { padding: var(--spacing-32) var(--spacing-16); }
+    main > section, .contrast-note { padding: var(--spacing-16); }
   }
 </style>
