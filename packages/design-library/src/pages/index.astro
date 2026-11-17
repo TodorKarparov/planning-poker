@@ -1,13 +1,27 @@
 ---
 import ShowcaseLayout from '../layouts/ShowcaseLayout.astro';
 import Button from '../components/Button.astro';
+import TextField from '../components/TextField.astro';
 
 const variants = ['primary', 'secondary'] as const;
 const sizes = ['lg', 'sm'] as const;
 const states = ['default', 'hover', 'pressed', 'disabled'] as const;
+const textFieldExamples = [
+  { title: 'Default empty', focused: false, filled: false },
+  { title: 'Default filled', focused: false, filled: true },
+  { title: 'Disabled', focused: false, filled: false, disabled: true },
+  { title: 'Focused empty', focused: true, filled: false },
+  { title: 'Focused filled', focused: true, filled: true },
+  { title: 'Focused with hint', focused: true, filled: false, hint: 'This is a hint text.' },
+  { title: 'Focused filled with hint', focused: true, filled: true, hint: 'This is a hint text.' },
+  { title: 'Error empty', focused: false, filled: false, error: 'This is an error message.' },
+  { title: 'Error filled', focused: false, filled: true, error: 'This is an error message.' },
+  { title: 'Error focused empty', focused: true, filled: false, error: 'This is an error message.' },
+  { title: 'Error focused filled', focused: true, filled: true, error: 'This is an error message.' },
+];
 ---
 
-<ShowcaseLayout title="Planning Poker · Button showcase">
+<ShowcaseLayout title="Planning Poker · Component showcase">
   <main>
     <header>
       <p class="eyebrow text-label-sm">Planning Poker Design System</p>
@@ -78,6 +92,50 @@ const states = ['default', 'hover', 'pressed', 'disabled'] as const;
         are not specified. Narrow showcase columns scroll so the reference buttons retain their dimensions.</p>
     </section>
 
+    <section aria-labelledby="text-field-heading" class="text-field-showcase">
+      <h2 id="text-field-heading" class="text-heading-lg">TextField</h2>
+      <p>A native input with an associated label and a shared hint/error region.
+        The 11 Figma combinations below use the reusable TextField component.</p>
+      <a href="https://www.figma.com/design/zDMpG9ZFF1ckkd9AcdBgKr/Planning-Poker-Design-System?node-id=60-12909">View the TextField Figma reference</a>
+      <p class="text-body-sm">Focus in the reference grid is simulated with showcase-only CSS.
+        Widths are normalized to 360px, capped by the available space. Label and message heights grow with longer content.</p>
+      <div class="field-grid">
+        {textFieldExamples.map((example, index) => (
+          <div class="field-example" data-field-preview={example.focused ? 'focused' : 'default'}>
+            <h3 class="text-label-sm">{example.title}</h3>
+            <TextField id={`field-reference-${index}`} label="Label"
+              placeholder="Placeholder text" value={example.filled ? 'Text input by user' : undefined}
+              disabled={example.disabled} hint={example.hint} error={example.error} tabindex={-1} />
+          </div>
+        ))}
+      </div>
+      <aside class="field-accessibility-note">
+        <h3 class="text-heading-md">Focus and contrast review</h3>
+        <p>The original subtle borders and pale focus rings are preserved. Their contrast needs
+          review before production integration. Pointer and keyboard focus use the Figma border
+          and outer ring, with no additional browser outline.</p>
+      </aside>
+      <section aria-labelledby="field-interactive-heading" class="field-interactive">
+        <h3 id="field-interactive-heading" class="text-heading-md">Try typing and focus</h3>
+        <p>Type in the field, click its label, use Tab, then click elsewhere to blur.
+          The second field shows how an application-provided error combines with real focus.</p>
+        <div class="field-grid">
+          <div class="field-example">
+            <TextField id="field-interactive" label="Your label" name="example"
+              hint="This hint stays visible when the field loses focus." autocomplete="off" />
+          </div>
+          <div class="field-example">
+            <TextField id="field-error-example" label="Field with an error" name="example-error"
+              hint="This hint is replaced by the error." error="This is an error message."
+              value="Text input by user" autocomplete="off" />
+          </div>
+          <div class="field-example">
+            <TextField id="field-interactive-disabled" label="Disabled field" disabled placeholder="Placeholder text" />
+          </div>
+        </div>
+      </section>
+    </section>
+
     <footer class="text-body-sm">
       <p>Development showcase only. Foundation tokens and the standalone preview.html remain available.</p>
     </footer>
@@ -116,6 +174,20 @@ const states = ['default', 'hover', 'pressed', 'disabled'] as const;
   .state-example :global(.pp-button--secondary[data-preview-state='pressed']) { --_button-shadow: var(--shadow-button-secondary-pressed); }
   .state-example :global(.pp-button--primary[data-preview-state='disabled']) { --_button-fill: var(--color-border-cards); }
 
+  .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-32); padding: var(--spacing-8); }
+  .field-example { width: 360px; max-width: 100%; min-width: 0; }
+  .field-example > h3 { margin-bottom: var(--spacing-16); color: var(--color-text-secondary); }
+  .field-accessibility-note, .field-interactive { display: grid; gap: var(--spacing-12); }
+  .field-accessibility-note { padding: var(--spacing-16); background: var(--color-primary-subtle); border-radius: var(--radius-md); }
+  .field-example[data-field-preview='focused'] :global(.pp-text-field__input:enabled) {
+    --_text-field-border: var(--color-primary-light);
+    --_text-field-shadow: var(--shadow-text-field-focus);
+  }
+  .field-example[data-field-preview='focused'] :global(.pp-text-field__input[aria-invalid='true']:enabled) {
+    --_text-field-border: var(--color-error-border);
+    --_text-field-shadow: var(--shadow-text-field-focus-error);
+  }
+  @media (max-width: 50rem) { .field-grid { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 50rem) { .size-grid { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 30rem) {
     main { padding: var(--spacing-32) var(--spacing-16); }

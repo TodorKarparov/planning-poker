@@ -1,0 +1,136 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import '../../tokens/index.css';
+
+interface Props extends Omit<HTMLAttributes<'input'>, 'type'> {
+  label: string;
+  type?: 'text' | 'email' | 'url' | 'tel' | 'password';
+  hint?: string;
+  error?: string;
+  labelId?: string;
+  errorId?: string;
+  wrapperClass?: string;
+}
+
+const {
+  id = `pp-text-field-${crypto.randomUUID()}`,
+  label,
+  type = 'text',
+  hint = '',
+  error = '',
+  labelId = `${id}-label`,
+  errorId = `${id}-error`,
+  wrapperClass,
+  class: className,
+  'class:list': classList,
+  'aria-describedby': describedBy,
+  'aria-invalid': ariaInvalid,
+  ...attributes
+} = Astro.props;
+const message = error || hint;
+// Keep the message ID associated even while empty, for later application updates.
+const descriptionIds = [...new Set([...(describedBy?.split(/\s+/) ?? []), errorId].filter(Boolean))].join(' ');
+---
+
+<div class:list={['pp-text-field', wrapperClass]}>
+  <label class="pp-text-field__label text-label-sm" id={labelId} for={id}>{label}</label>
+  <input
+    {...attributes}
+    id={id}
+    type={type}
+    class:list={['pp-text-field__input', className, classList]}
+    aria-describedby={descriptionIds}
+    aria-invalid={error ? 'true' : ariaInvalid}
+  />
+  <p class="pp-text-field__message text-body-xs" id={errorId} aria-live="polite" aria-atomic="true">{message}</p>
+</div>
+
+<style>
+  .pp-text-field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .pp-text-field__label {
+    margin: 0;
+    color: var(--color-text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  .pp-text-field__input {
+    --_text-field-border: var(--color-border-subtle);
+    --_text-field-shadow: none;
+    width: 100%;
+    min-width: 0;
+    height: 56px;
+    box-sizing: border-box;
+    padding: var(--spacing-0) var(--spacing-16);
+    border: 1px solid var(--_text-field-border);
+    border-radius: var(--radius-md);
+    background: var(--color-background-cards);
+    color: var(--color-text-primary);
+    box-shadow: var(--_text-field-shadow);
+    font-family: var(--text-body-md-font-family);
+    font-size: var(--text-body-md-font-size);
+    font-weight: var(--text-body-md-font-weight);
+    font-style: normal;
+    line-height: var(--text-body-md-line-height);
+    letter-spacing: var(--text-body-md-letter-spacing);
+    text-transform: var(--text-body-md-text-transform);
+  }
+
+  .pp-text-field__input::placeholder {
+    color: var(--color-text-secondary);
+    opacity: 1;
+  }
+
+  .pp-text-field__input:enabled:focus {
+    --_text-field-border: var(--color-primary-light);
+    --_text-field-shadow: var(--shadow-text-field-focus);
+  }
+
+  .pp-text-field__input[aria-invalid='true'] {
+    --_text-field-border: var(--color-error-border);
+  }
+
+  .pp-text-field__input[aria-invalid='true']:enabled:focus {
+    --_text-field-border: var(--color-error-border);
+    --_text-field-shadow: var(--shadow-text-field-focus-error);
+  }
+
+  /* The Figma border and shadow are the complete pointer/keyboard focus indicator. */
+  .pp-text-field__input:focus {
+    outline: none;
+  }
+
+  .pp-text-field__input:disabled {
+    --_text-field-border: var(--color-border-subtle);
+    --_text-field-shadow: none;
+    background: var(--color-background-disabled);
+    opacity: 1;
+    cursor: not-allowed;
+  }
+
+  .pp-text-field__input[hidden] {
+    display: none;
+  }
+
+  .pp-text-field__message {
+    min-width: 0;
+    margin: 0;
+    color: var(--color-text-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  .pp-text-field__input[aria-invalid='true'] + .pp-text-field__message {
+    color: var(--color-error-text);
+  }
+
+  .pp-text-field__message:empty {
+    display: none;
+  }
+</style>

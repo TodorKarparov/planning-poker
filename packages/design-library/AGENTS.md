@@ -231,6 +231,8 @@ Use a safe, accessible implementation where possible without inventing a conflic
 
 Do not claim accessibility compliance based only on static inspection.
 
+When Figma provides a custom visible focus treatment, use that treatment consistently for pointer and keyboard focus. Do not layer an additional browser-default or global focus outline over it. Remove native outlines only when an equivalent visible and accessible focus indicator is present. Validate the actual focused state in a browser, not just a simulated showcase state.
+
 ## 8. Component showcase
 
 Every new visual component should have a preview in the existing Astro showcase.

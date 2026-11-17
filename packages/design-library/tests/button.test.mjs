@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { cp, mkdtemp, mkdir, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'astro';
@@ -9,7 +8,11 @@ import { build } from 'astro';
 let fixture;
 let html;
 before(async () => {
-  fixture = await realpath(await mkdtemp(join(tmpdir(), 'planning-poker-button-test-')));
+  // Astro redirects out-of-cwd build intermediates to a shared directory.
+  // Keep each fixture inside the ignored package metadata directory instead.
+  const fixtureParent = fileURLToPath(new URL('../.astro/test-fixtures/', import.meta.url));
+  await mkdir(fixtureParent, { recursive: true });
+  fixture = await realpath(await mkdtemp(join(fixtureParent, 'button-')));
   // Resolve the same installed Astro runtime from this temporary project.
   const dependencies = dirname(dirname(fileURLToPath(import.meta.resolve('astro/package.json'))));
   await symlink(dependencies, join(fixture, 'node_modules'), 'dir');
@@ -32,7 +35,13 @@ import Button from '../components/Button.astro';
   Custom label
 </Button>
 `);
-  await build({ root: pathToFileURL(`${fixture}/`), configFile: false, logLevel: 'silent' });
+  await build({
+    root: pathToFileURL(`${fixture}/`),
+    cacheDir: join(fixture, '.astro'),
+    vite: { cacheDir: join(fixture, '.vite') },
+    configFile: false,
+    logLevel: 'silent',
+  });
   html = await readFile(join(fixture, 'dist/index.html'), 'utf8');
 });
 after(async () => {

@@ -51,3 +51,5 @@ Future components can live in `src/components/` and be imported using
 `planning-poker-design-library/components/ComponentName.astro`. The first component,
 `Button.astro`, is documented in [BUTTON.md](BUTTON.md).
 The application has no library dependency or imports yet.
+
+The `TextField.astro` component is documented in [TEXTFIELD.md](TEXTFIELD.md).
