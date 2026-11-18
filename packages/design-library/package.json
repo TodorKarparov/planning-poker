@@ -19,7 +19,8 @@
     "./tokens": "./tokens/index.css",
     "./tokens/*.css": "./tokens/*.css",
     "./components/*.astro": "./src/components/*.astro",
-    "./your-card": "./src/components/your-card.ts"
+    "./your-card": "./src/components/your-card.ts",
+    "./avatar": "./src/components/avatar.ts"
   },
   "files": [
     "tokens/",

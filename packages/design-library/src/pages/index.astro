@@ -5,6 +5,7 @@ import TextField from '../components/TextField.astro';
 import CardArtwork from '../components/CardArtwork.astro';
 import VotingCard from '../components/VotingCard.astro';
 import YourCard from '../components/YourCard.astro';
+import Avatar from '../components/Avatar.astro';
 import { numericValues } from '../components/card-artwork/geometry';
 
 const variants = ['primary', 'secondary'] as const;
@@ -19,6 +20,25 @@ const votingCardExamples = [
   { title: 'Selected + keyboard focus', selected: true, disabled: false, preview: 'focus' },
   { title: 'Disabled', selected: false, disabled: true, preview: 'default' },
   { title: 'Selected + disabled', selected: true, disabled: true, preview: 'default' },
+];
+const avatarGroups = [
+  { title: 'Participant', host: false, currentUser: false },
+  { title: 'Host', host: true, currentUser: false },
+  { title: 'Current user', host: false, currentUser: true },
+  { title: 'Current-user host', host: true, currentUser: true },
+];
+const avatarStates = [
+  { title: 'Taken', voted: false, revealed: false },
+  { title: 'Voted', voted: true, revealed: false },
+  { title: 'Vote Revealed', voted: true, revealed: true },
+  { title: 'No Vote', voted: false, revealed: true },
+];
+const avatarNames = ['Alex', 'Kristina Kirova', 'Alexandria Montgomery', 'A very long participant name beyond two lines', 'Supercalifragilisticexpialidocious', 'Élodie García'];
+const roomNames = ['Alexandria Montgomery', 'Kristina Kirova', 'Samuel Wellington', 'Élodie García', 'A very long participant name', 'Alex', 'Charlotte Henderson', 'Supercalifragilisticexpialidocious'];
+// Cropped room-comparison coordinates preserve the Figma seat centers and table geometry.
+const avatarRooms = [
+  { size: 'lg' as const, width: 900, height: 560, table: [140, 182, 600, 250], seats: [[195,52],[403,52],[611,52],[36,255],[764,255],[195,456],[403,456],[611,456]] },
+  { size: 'sm' as const, width: 800, height: 520, table: [115,158,550,220], seats: [[176,52],[364,52],[552,52],[35,231],[685,231],[176,398],[364,398],[552,398]] },
 ];
 const textFieldExamples = [
   { title: 'Default empty', focused: false, filled: false },
@@ -278,6 +298,89 @@ const textFieldExamples = [
       </aside>
     </section>
 
+    <section aria-labelledby="avatar-heading" class="avatar-showcase">
+      <h2 id="avatar-heading" class="text-heading-lg">Avatar</h2>
+      <p>Both sizes and all 34 Figma combinations. Purple borders indicate voted participants only;
+        No Vote shows a hyphen without a border. The current-user purple border is intentionally subtle.</p>
+      {sizes.map(size => <section>
+        <h3 class="text-heading-md">{size === 'lg' ? 'Large · 80px circle / 110px caption' : 'Small · 60px circle / 90px caption'}</h3>
+        <div class="avatar-matrix-scroll">
+          <table class="avatar-matrix">
+            <caption class="text-body-sm">{size === 'lg' ? 'Large' : 'Small'} static variant matrix</caption>
+            <thead><tr><th scope="col">State</th>{avatarGroups.map(group => <th scope="col">{group.title}</th>)}</tr></thead>
+            <tbody>
+              <tr><th scope="row">Empty seat</th><td colspan="4"><Avatar size={size} data-avatar-example="empty" /></td></tr>
+              {avatarStates.map(state => <tr><th scope="row">{state.title}</th>{avatarGroups.map(group => <td>
+                <Avatar name="Name" initial="N" size={size} host={group.host} currentUser={group.currentUser}
+                  voted={state.voted} revealed={state.revealed} value={state.revealed && state.voted ? 5 : null}
+                  data-avatar-example="matrix" />
+              </td>)}</tr>)}
+            </tbody>
+          </table>
+        </div>
+      </section>)}
+      <section class="avatar-motion-demo" aria-labelledby="avatar-motion-heading">
+        <h3 id="avatar-motion-heading" class="text-heading-md">Try voting and reveal</h3>
+        <p>Record votes to draw the border clockwise over 600ms. Reveal performs three full turns
+          over 900ms, switching the initial at the final edge-on crossing. Crowns and names stay still.</p>
+        <div class="avatar-motion-controls">
+          <Button id="avatar-demo-vote" size="sm">Record votes</Button>
+          <Button id="avatar-demo-reveal" size="sm">Reveal estimates</Button>
+          <Button id="avatar-demo-reset" size="sm" variant="secondary">Reset</Button>
+          <label>First estimate <select id="avatar-demo-value"><option value="0">0</option><option value="13">13</option><option value="34">34</option></select></label>
+        </div>
+        <p class="text-body-sm">Reset works during either animation. Repeat reveal clicks do not restart it.
+          Reduced-motion preferences show final states immediately. The current-user border remains
+          the same purple as its face, as approved.</p>
+        {sizes.map(size => <section>
+          <h4 class="text-label-sm">{size === 'lg' ? 'Large' : 'Small'}</h4>
+          <div class="avatar-motion-grid">
+            {avatarGroups.map((group,i) => <div class="avatar-motion-example">
+              <p class="text-body-xs">{group.title}</p>
+              <Avatar id={`avatar-motion-${size}-${i}`} size={size} name={['Nora','Samuel Wellington','Kristina Kirova','Alexandria Montgomery'][i]}
+                host={group.host} currentUser={group.currentUser} data-avatar-demo-index={i} />
+            </div>)}
+            <div class="avatar-motion-example"><p class="text-body-xs">Non-voter</p><Avatar id={`avatar-motion-${size}-none`} size={size} name="Élodie García" data-avatar-demo-nonvoter /></div>
+          </div>
+        </section>)}
+      </section>
+      <section class="avatar-name-review">
+        <h3 class="text-heading-md">Names and numeric values</h3>
+        <p>Two reserved lines, natural word wrapping, and an ellipsis for overflow. Full names remain
+          in the accessible description and hover title. No visible “(you)” labels are added.</p>
+        {sizes.map(size => <div class="avatar-name-grid">
+          {avatarNames.map(name => <Avatar name={name} size={size} data-avatar-example="name" />)}
+        </div>)}
+        <div class="avatar-name-grid">
+          {sizes.map(size => numericValues.map(value => <Avatar name={`Estimate ${value}`} size={size} voted revealed value={value} data-avatar-example="value" />))}
+        </div>
+      </section>
+      <section class="avatar-room-review">
+        <h3 class="text-heading-md">Caption widths in the room layout</h3>
+        <p>These cropped comparisons preserve seat centers and table dimensions from the Figma
+          1440px and 1280px room designs. The dashed caption columns are documentation guides.
+          Scroll horizontally on smaller screens; this preview does not change the main application.</p>
+        {avatarRooms.map(room => <div class="avatar-room-example">
+          <h4 class="text-label-sm">{room.size === 'lg' ? 'Large · 110px name width' : 'Small · 90px name width'}</h4>
+          <div class="avatar-room-scroll"><div class="avatar-room-stage" style={`width:${room.width}px;height:${room.height}px`}>
+            <div class="avatar-room-table" style={`left:${room.table[0]}px;top:${room.table[1]}px;width:${room.table[2]}px;height:${room.table[3]}px`}><span class="text-body-sm">Room layout comparison</span></div>
+            {room.seats.map(([x,y],i) => <div class="avatar-room-seat" style={`left:${x - 15}px;top:${y}px`}>
+              <Avatar name={roomNames[i]} size={room.size} host={i === 0} currentUser={i === 0} voted={i % 2 === 0} />
+            </div>)}
+          </div></div>
+        </div>)}
+      </section>
+      <aside class="field-accessibility-note">
+        <h3 class="text-heading-md">Accepted design decisions</h3>
+        <p>The current-user face and voting border both use #9381FF. Their low distinction is
+          accepted: do not darken the border or add a white/separated ring. YourCard provides additional vote feedback.</p>
+        <p>Four current-user No Vote nodes still contain a same-colored stroke in Figma. Every No Vote
+          example here follows the approved correction and has no visible border. The caption widths and
+          reserved second line follow the reviewed name-layout requirements rather than the original single-line examples.</p>
+        <p>Crowns use transparent 4× source exports and one silhouette-aware shadow for every host. Static references do not animate on render; the controls explicitly trigger one-shot motion.</p>
+      </aside>
+    </section>
+
     <footer class="text-body-sm">
       <p>Development showcase only. Foundation tokens and the standalone preview.html remain available.</p>
     </footer>
@@ -316,6 +419,26 @@ const textFieldExamples = [
   .state-example :global(.pp-button--secondary[data-preview-state='pressed']) { --_button-shadow: var(--shadow-button-secondary-pressed); }
   .state-example :global(.pp-button--primary[data-preview-state='disabled']) { --_button-fill: var(--color-border-cards); }
 
+  .avatar-motion-demo { display: grid; gap: var(--spacing-16); }
+  .avatar-motion-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-16); }
+  .avatar-motion-controls select { font: inherit; }
+  .avatar-motion-grid { display: flex; flex-wrap: wrap; align-items: start; gap: var(--spacing-24); padding-block: var(--spacing-16); }
+  .avatar-motion-example { display: grid; justify-items: center; gap: 48px; }
+  .avatar-matrix-scroll, .avatar-room-scroll { overflow-x: auto; max-width: 100%; }
+  .avatar-matrix { width: 100%; border-spacing: 0; border-collapse: separate; text-align: center; }
+  .avatar-matrix caption { text-align: left; color: var(--color-text-secondary); margin-block: var(--spacing-16); }
+  .avatar-matrix th { font: var(--text-label-sm-font-weight) var(--text-label-sm-font-size)/var(--text-label-sm-line-height) var(--text-label-sm-font-family); }
+  .avatar-matrix td { padding: 48px var(--spacing-16) var(--spacing-16); vertical-align: top; }
+  .avatar-matrix th { padding: var(--spacing-16); }
+  .avatar-matrix tbody tr + tr > * { border-top: 1px solid var(--color-border-subtle); }
+  .avatar-name-review, .avatar-room-review { display: grid; gap: var(--spacing-16); }
+  .avatar-name-grid { display: flex; flex-wrap: wrap; align-items: start; gap: var(--spacing-24); padding: var(--spacing-16); }
+  .avatar-room-example { min-width: 0; }
+  .avatar-room-scroll { width: 100%; min-width: 0; }
+  .avatar-room-stage { position: relative; }
+  .avatar-room-table { position: absolute; display: grid; place-items: center; box-sizing: border-box; border: 1px solid var(--color-border-cards); border-radius: 64px; background: var(--color-primary-empty); color: var(--color-text-secondary); }
+  .avatar-room-seat { position: absolute; }
+  .avatar-room-seat :global(.pp-avatar__name) { outline: 1px dashed var(--color-border-subtle); }
   .your-card-examples { display: flex; flex-wrap: wrap; align-items: start; gap: var(--spacing-32); padding: var(--spacing-16); }
   .your-card-examples h4 { margin-bottom: var(--spacing-16); }
   .your-card-demo { display: grid; gap: var(--spacing-16); }
@@ -367,6 +490,7 @@ const textFieldExamples = [
 
 <script>
   import { updateYourCard } from '../components/your-card';
+  import { updateAvatars } from '../components/avatar';
   const available = document.querySelector<HTMLInputElement>('#your-card-available')!;
   const selectedValue = document.querySelector<HTMLSelectElement>('#your-card-value')!;
   const examples = ['lg', 'sm'].map(size => document.querySelector<HTMLButtonElement>(`#your-card-live-${size}`)!);
@@ -386,5 +510,32 @@ const textFieldExamples = [
     const open = button.getAttribute('aria-expanded') !== 'true';
     button.setAttribute('aria-expanded', String(open));
     document.getElementById(button.getAttribute('aria-controls')!)!.hidden = !open;
+  });
+  // Showcase presentation only. Production room events remain application-owned.
+  const avatarExamples = [...document.querySelectorAll<HTMLElement>('.avatar-motion-grid [data-avatar]')];
+  const voteButton = document.querySelector<HTMLButtonElement>('#avatar-demo-vote')!;
+  const estimate = document.querySelector<HTMLSelectElement>('#avatar-demo-value')!;
+  let avatarRound = 0;
+  let demoVoted = false;
+  const revealPresentations = () => avatarExamples.map(element => ({
+    element,
+    presentation: {
+      revealed: true,
+      voted: demoVoted && !element.hasAttribute('data-avatar-demo-nonvoter'),
+      value: [estimate.value, '13', '34', '5'][Number(element.dataset.avatarDemoIndex ?? 0)] as import('../components/card-artwork/geometry').NumericInput,
+    },
+  }));
+  voteButton.addEventListener('click', () => {
+    demoVoted = true;
+    updateAvatars(avatarExamples.map(element => ({element, presentation: {voted: !element.hasAttribute('data-avatar-demo-nonvoter')}})),
+      {motion: 'vote', eventKey: `showcase-${avatarRound}-vote`});
+  });
+  document.querySelector('#avatar-demo-reveal')!.addEventListener('click', () => {
+    updateAvatars(revealPresentations(), {motion: 'reveal', eventKey: `showcase-${avatarRound}-reveal`});
+    voteButton.disabled = true;
+  });
+  document.querySelector('#avatar-demo-reset')!.addEventListener('click', () => {
+    avatarRound++; demoVoted = false; voteButton.disabled = false;
+    updateAvatars(avatarExamples.map(element => ({element, presentation: {voted: false, revealed: false, value: null}})), {motion: 'none'});
   });
 </script>

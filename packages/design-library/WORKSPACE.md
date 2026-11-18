@@ -58,3 +58,6 @@ The presentational `CardArtwork.astro` component is documented in
 [CARD_ARTWORK.md](CARD_ARTWORK.md). The presentational `VotingCard.astro` button is documented in
 [VOTING_CARD.md](VOTING_CARD.md). The `YourCard.astro` component and optional browser presentation helper are documented in
 [YOUR_CARD.md](YOUR_CARD.md).
+
+The `Avatar.astro` component and optional browser presentation helper are documented in
+[AVATAR.md](AVATAR.md), including explicit one-shot voting and synchronized reveal animations.
