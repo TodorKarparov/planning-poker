@@ -4,6 +4,7 @@ import Button from '../components/Button.astro';
 import TextField from '../components/TextField.astro';
 import CardArtwork from '../components/CardArtwork.astro';
 import VotingCard from '../components/VotingCard.astro';
+import YourCard from '../components/YourCard.astro';
 import { numericValues } from '../components/card-artwork/geometry';
 
 const variants = ['primary', 'secondary'] as const;
@@ -240,6 +241,43 @@ const textFieldExamples = [
         issue for production review. No artwork colors or geometry have been changed.</p>
     </section>
 
+    <section aria-labelledby="your-card-heading" class="your-card-showcase">
+      <h2 id="your-card-heading" class="text-heading-lg">YourCard</h2>
+      <p>The card stays anchored while the helper fades and the label moves within a reserved header.
+        Numbered artwork replaces the whole question-mark face. Selection and availability are independent.</p>
+      {sizes.map(size => <section>
+        <h3 class="text-heading-md">{size === 'lg' ? 'Large' : 'Small'}</h3>
+        <div class="your-card-examples">
+          <div><h4 class="text-label-sm">Disabled · empty</h4><YourCard size={size} /></div>
+          <div><h4 class="text-label-sm">Enabled · empty</h4><YourCard size={size} disabled={false} /></div>
+          <div><h4 class="text-label-sm">Enabled · selected</h4><YourCard size={size} disabled={false} value={5} /></div>
+          <div><h4 class="text-label-sm">Disabled · selected</h4><YourCard size={size} value={0} hint="Voting is unavailable" /></div>
+        </div>
+      </section>)}
+      <section aria-labelledby="your-card-demo-heading" class="your-card-demo">
+        <h3 id="your-card-demo-heading" class="text-heading-md">Try the fixed-position transition</h3>
+        <p>Toggle availability, choose a number (including zero), or clear it. The dashed guides mark
+          the card regions. The controls below update presentation only; no votes are sent.</p>
+        <div class="your-card-controls">
+          <label><input id="your-card-available" type="checkbox" /> Voting available</label>
+          <label>Selected value <select id="your-card-value"><option value="">No selection</option>{numericValues.map(value => <option value={value}>{value}</option>)}</select></label>
+          <Button id="your-card-clear" size="sm" variant="secondary">Clear selection</Button>
+        </div>
+        <div class="your-card-demo-grid">
+          {sizes.map(size => <div class="your-card-demo-example" data-demo-size={size}>
+            <h4 class="text-label-sm">{size === 'lg' ? 'Large' : 'Small'}</h4>
+            <YourCard id={`your-card-live-${size}`} size={size} aria-controls={`your-card-deck-${size}`} />
+            <p id={`your-card-deck-${size}`} class="text-body-sm" hidden>Deck preview open. Activate YourCard again to close.</p>
+          </div>)}
+        </div>
+      </section>
+      <aside class="field-accessibility-note">
+        <p>The 200ms ease transition is an implementation choice; reduced-motion preferences remove it.
+          Keyboard focus uses the approved purple card outline. The numbered artwork retains its known
+          contrast limitation and derived non-5 YourCard positions; review before production integration.</p>
+      </aside>
+    </section>
+
     <footer class="text-body-sm">
       <p>Development showcase only. Foundation tokens and the standalone preview.html remain available.</p>
     </footer>
@@ -278,6 +316,15 @@ const textFieldExamples = [
   .state-example :global(.pp-button--secondary[data-preview-state='pressed']) { --_button-shadow: var(--shadow-button-secondary-pressed); }
   .state-example :global(.pp-button--primary[data-preview-state='disabled']) { --_button-fill: var(--color-border-cards); }
 
+  .your-card-examples { display: flex; flex-wrap: wrap; align-items: start; gap: var(--spacing-32); padding: var(--spacing-16); }
+  .your-card-examples h4 { margin-bottom: var(--spacing-16); }
+  .your-card-demo { display: grid; gap: var(--spacing-16); }
+  .your-card-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-16); }
+  .your-card-controls select { font: inherit; max-width: 100%; }
+  .your-card-demo-grid { display: flex; flex-wrap: wrap; align-items: start; gap: var(--spacing-48); }
+  .your-card-demo-example { display: grid; gap: var(--spacing-16); width: 200px; }
+  .your-card-demo-example :global(.pp-your-card__button) { outline: 1px dashed var(--color-border-disabled); outline-offset: 6px; }
+  .your-card-demo-example :global(.pp-your-card__button:focus-visible) { outline: 2px solid var(--color-primary-main); outline-offset: 3px; }
   .voting-size { margin-top: var(--spacing-32); }
   .voting-state-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--spacing-24); margin-top: var(--spacing-20); }
   .voting-state-example { padding: var(--spacing-12); }
@@ -317,3 +364,27 @@ const textFieldExamples = [
     main > section, .contrast-note { padding: var(--spacing-16); }
   }
 </style>
+
+<script>
+  import { updateYourCard } from '../components/your-card';
+  const available = document.querySelector<HTMLInputElement>('#your-card-available')!;
+  const selectedValue = document.querySelector<HTMLSelectElement>('#your-card-value')!;
+  const examples = ['lg', 'sm'].map(size => document.querySelector<HTMLButtonElement>(`#your-card-live-${size}`)!);
+  function renderYourCards() {
+    for (const button of examples) {
+      updateYourCard(button, { disabled: !available.checked, value: selectedValue.value as import('../components/card-artwork/geometry').NumericInput || null });
+      if (button.disabled) {
+        button.setAttribute('aria-expanded', 'false');
+        document.getElementById(button.getAttribute('aria-controls')!)!.hidden = true;
+      }
+    }
+  }
+  available.addEventListener('change', renderYourCards);
+  selectedValue.addEventListener('change', renderYourCards);
+  document.querySelector('#your-card-clear')!.addEventListener('click', () => { selectedValue.value = ''; renderYourCards(); });
+  for (const button of examples) button.addEventListener('click', () => {
+    const open = button.getAttribute('aria-expanded') !== 'true';
+    button.setAttribute('aria-expanded', String(open));
+    document.getElementById(button.getAttribute('aria-controls')!)!.hidden = !open;
+  });
+</script>

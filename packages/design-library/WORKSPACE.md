@@ -56,4 +56,5 @@ The `TextField.astro` component is documented in [TEXTFIELD.md](TEXTFIELD.md).
 
 The presentational `CardArtwork.astro` component is documented in
 [CARD_ARTWORK.md](CARD_ARTWORK.md). The presentational `VotingCard.astro` button is documented in
-[VOTING_CARD.md](VOTING_CARD.md). Interactive YourCard is not implemented yet.
+[VOTING_CARD.md](VOTING_CARD.md). The `YourCard.astro` component and optional browser presentation helper are documented in
+[YOUR_CARD.md](YOUR_CARD.md).

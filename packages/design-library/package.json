@@ -18,7 +18,8 @@
   "exports": {
     "./tokens": "./tokens/index.css",
     "./tokens/*.css": "./tokens/*.css",
-    "./components/*.astro": "./src/components/*.astro"
+    "./components/*.astro": "./src/components/*.astro",
+    "./your-card": "./src/components/your-card.ts"
   },
   "files": [
     "tokens/",

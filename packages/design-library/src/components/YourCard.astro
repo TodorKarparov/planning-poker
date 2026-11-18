@@ -1,0 +1,126 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import CardArtwork from './CardArtwork.astro';
+import { numericValues, type NumericInput, type ArtworkSize } from './card-artwork/geometry';
+import { yourCardLabel } from './your-card';
+
+interface Props extends Omit<HTMLAttributes<'button'>, 'value'> {
+  value?: NumericInput | null;
+  size?: ArtworkSize;
+  label?: string;
+  hint?: string;
+}
+const { value = null, size = 'lg', disabled = true, label = 'Your card',
+  hint = 'Available once voting starts', id = `your-card-${crypto.randomUUID()}`,
+  type = 'button', class: className, 'class:list': classList,
+  'aria-label': accessibleLabel, 'aria-describedby': describedBy,
+  'aria-expanded': expanded = false, ...attributes } = Astro.props;
+const selected = value !== null && value !== undefined;
+if (selected && !numericValues.includes(String(value) as typeof numericValues[number])) throw new RangeError(`Unsupported card value: ${value}`);
+const hintId = `${id}-hint`;
+const baseDescription = describedBy?.trim() ?? '';
+const buttonAttributes: HTMLAttributes<'button'> = {
+  ...attributes, id, type, disabled, value: selected ? String(value) : undefined,
+  'aria-label': accessibleLabel ?? yourCardLabel(label, value, Boolean(disabled)),
+  'aria-expanded': expanded,
+  'aria-describedby': [...new Set([baseDescription, disabled && hint ? hintId : ''].join(' ').split(/\s+/).filter(Boolean))].join(' ') || undefined,
+};
+---
+<div class:list={['pp-your-card', { 'pp-your-card--sm': size === 'sm' }]} data-your-card>
+  <div class="pp-your-card__header">
+    <span class="pp-your-card__label text-label-sm" data-your-card-label>{label}</span>
+    <span id={hintId} class="pp-your-card__hint text-body-xs" data-your-card-hint aria-hidden={disabled ? 'false' : 'true'}>{hint}</span>
+  </div>
+  <button {...buttonAttributes} class:list={['pp-your-card__button', className, classList]}
+    data-your-card-value={selected ? String(value) : ''}
+    data-your-card-auto-label={accessibleLabel === undefined ? '' : undefined}
+    data-your-card-description={baseDescription}>
+    <span class="pp-your-card__face" data-your-card-face aria-hidden="true">
+      {selected ? <CardArtwork value={value!} size={size} context="your-card" /> : <span class="pp-your-card__question text-card-value-lg">?</span>}
+    </span>
+  </button>
+  <template data-your-card-template=""><span class="pp-your-card__question text-card-value-lg">?</span></template>
+  {numericValues.map(number => <template data-your-card-template={number}><CardArtwork value={number} size={size} context="your-card" /></template>)}
+</div>
+
+<style>
+  .pp-your-card {
+    --_your-card-width: 140px;
+    --_your-card-height: 200px;
+    --_your-card-header: 42px;
+    --_your-card-label-travel: 22px;
+    display: inline-grid;
+    flex: none;
+    grid-template-rows: var(--_your-card-header) var(--_your-card-height);
+    justify-items: center;
+    gap: var(--spacing-8);
+    width: 168px;
+    vertical-align: top;
+  }
+  .pp-your-card--sm {
+    --_your-card-width: 120px;
+    --_your-card-height: 170px;
+    --_your-card-header: 60px;
+    --_your-card-label-travel: 40px;
+    width: 120px;
+  }
+  .pp-your-card__header {
+    display: grid;
+    grid-template-rows: 20px 1fr;
+    gap: var(--spacing-4);
+    width: 100%;
+    height: var(--_your-card-header);
+    text-align: center;
+  }
+  .pp-your-card__label { color: var(--color-text-primary); transition: transform 200ms ease; }
+  .pp-your-card__hint { color: var(--color-text-secondary); transition: opacity 200ms ease, visibility 0s; }
+  .pp-your-card:has(> .pp-your-card__button:enabled) .pp-your-card__label { transform: translateY(var(--_your-card-label-travel)); }
+  .pp-your-card:has(> .pp-your-card__button:enabled) .pp-your-card__hint {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 200ms ease, visibility 0s 200ms;
+  }
+  .pp-your-card__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: var(--_your-card-width);
+    height: var(--_your-card-height);
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    box-shadow: none;
+    font: inherit;
+    line-height: 0;
+    appearance: none;
+    cursor: pointer;
+    filter: none;
+  }
+  .pp-your-card__face { display: inline-flex; width: 100%; height: 100%; }
+  .pp-your-card__question {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    border: 1px solid var(--color-border-cards);
+    border-radius: var(--radius-sm);
+    background: var(--color-primary-subtle);
+    color: var(--color-text-secondary);
+    box-shadow: var(--shadow-elevation-sm);
+  }
+  .pp-your-card__button:disabled { opacity: 1; cursor: not-allowed; }
+  .pp-your-card__button:disabled .pp-your-card__question { background: var(--color-primary-empty); border-color: var(--color-border-subtle); }
+  .pp-your-card__button:focus:not(:focus-visible) { outline: none; }
+  .pp-your-card__button:focus-visible { outline: 2px solid var(--color-primary-main); outline-offset: 3px; }
+  .pp-your-card__button[hidden] { display: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .pp-your-card__label, .pp-your-card__hint { transition: none !important; }
+  }
+</style>
