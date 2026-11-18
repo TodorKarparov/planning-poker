@@ -7,6 +7,7 @@ import VotingCard from '../components/VotingCard.astro';
 import YourCard from '../components/YourCard.astro';
 import Avatar from '../components/Avatar.astro';
 import InformationPill from '../components/InformationPill.astro';
+import VotingDeck from '../components/VotingDeck.astro';
 import { numericValues } from '../components/card-artwork/geometry';
 
 const variants = ['primary', 'secondary'] as const;
@@ -410,6 +411,31 @@ const textFieldExamples = [
         The application decides whether and how changing messages should be announced.</p>
     </section>
 
+    <section aria-labelledby="voting-deck-heading" class="voting-deck-showcase">
+      <h2 id="voting-deck-heading" class="text-heading-lg">VotingDeck</h2>
+      <p>The original prototype animations: a 680ms deal with a 55ms stagger, followed by
+        a separate 340ms downward exit with a reversed 22ms stagger.</p>
+      <p class="text-body-sm">Open, close or toggle YourCard during motion to interrupt it. Select any
+        value to update YourCard and close the deck. This is showcase-only selection behavior.</p>
+      {sizes.map(size => <section class="deck-demo" data-deck-demo={size}>
+        <h3 class="text-heading-md">{size === 'lg' ? 'Large' : 'Small'}</h3>
+        <div class="deck-demo-controls">
+          <Button size="sm" data-deck-action="start">Start voting</Button>
+          <Button size="sm" variant="secondary" data-deck-action="open">Open deck</Button>
+          <Button size="sm" variant="secondary" data-deck-action="close">Close deck</Button>
+          <Button size="sm" variant="secondary" data-deck-action="clear">Clear selection</Button>
+        </div>
+        <div class:list={['deck-demo-layout', {'deck-demo-layout--sm':size==='sm'}]}>
+          <YourCard id={`deck-trigger-${size}`} size={size} aria-controls={`deck-demo-${size}`} />
+          <div class="deck-demo-slot"><VotingDeck id={`deck-demo-${size}`} size={size} /></div>
+        </div>
+        <p class="text-body-sm">Start voting opens the deck automatically. YourCard then toggles it.
+          Scroll horizontally if needed; card sizes, final positions and original motion offsets stay unchanged.</p>
+      </section>)}
+      <p class="text-body-sm">Reduced-motion users see the final state immediately. Focus enters the
+        selected card (or first card) after opening and returns to YourCard when a focused deck closes.</p>
+    </section>
+
     <footer class="text-body-sm">
       <p>Development showcase only. Foundation tokens and the standalone preview.html remain available.</p>
     </footer>
@@ -448,6 +474,13 @@ const textFieldExamples = [
   .state-example :global(.pp-button--secondary[data-preview-state='pressed']) { --_button-shadow: var(--shadow-button-secondary-pressed); }
   .state-example :global(.pp-button--primary[data-preview-state='disabled']) { --_button-fill: var(--color-border-cards); }
 
+  .deck-demo { display: grid; gap: var(--spacing-16); }
+  .deck-demo-controls { display: flex; flex-wrap: wrap; gap: var(--spacing-16); }
+  .deck-demo-layout { display: grid; grid-template-columns: 168px minmax(0, 1fr); align-items: start; gap: var(--spacing-24); }
+  .deck-demo-slot { min-width: 0; padding-top: 71px; }
+  .deck-demo-layout--sm { grid-template-columns: 120px minmax(0, 1fr); }
+  .deck-demo-layout--sm .deck-demo-slot { padding-top: 84px; }
+  @media (max-width: 40rem) { .deck-demo-layout, .deck-demo-layout--sm { grid-template-columns: minmax(0, 1fr); } .deck-demo-slot, .deck-demo-layout--sm .deck-demo-slot { padding-top: 0; } }
   .pill-message-list { min-width: 0; grid-template-columns: minmax(0, 1fr); display: grid; justify-items: start; gap: var(--spacing-16); }
   .pill-room-review, .pill-wrap-review { grid-template-columns: minmax(0, 1fr); display: grid; gap: var(--spacing-16); min-width: 0; }
   .pill-room-panel { grid-template-columns: minmax(0, 1fr); display: grid; place-items: center; box-sizing: border-box; width: 550px; max-width: 100%; min-height: 220px; padding: var(--spacing-24); border-radius: var(--radius-2xl); background: var(--color-primary-subtle); }
@@ -525,6 +558,7 @@ const textFieldExamples = [
 <script>
   import { updateYourCard } from '../components/your-card';
   import { updateAvatars } from '../components/avatar';
+  import { updateVotingDeck } from '../components/voting-deck';
   const available = document.querySelector<HTMLInputElement>('#your-card-available')!;
   const selectedValue = document.querySelector<HTMLSelectElement>('#your-card-value')!;
   const examples = ['lg', 'sm'].map(size => document.querySelector<HTMLButtonElement>(`#your-card-live-${size}`)!);
@@ -572,4 +606,29 @@ const textFieldExamples = [
     avatarRound++; demoVoted = false; voteButton.disabled = false;
     updateAvatars(avatarExamples.map(element => ({element, presentation: {voted: false, revealed: false, value: null}})), {motion: 'none'});
   });
+  for (const demo of document.querySelectorAll<HTMLElement>('[data-deck-demo]')) {
+    const trigger = demo.querySelector<HTMLButtonElement>('.pp-your-card__button')!;
+    const deck = demo.querySelector<HTMLElement>('[data-voting-deck]')!;
+    const settings = {trigger, focusOnOpen: true};
+    const showDeck = (open: boolean) => {
+      if (open) updateYourCard(trigger, {disabled:false});
+      void updateVotingDeck(deck, {open}, settings);
+    };
+    demo.querySelector('[data-deck-action="start"]')!.addEventListener('click', () => showDeck(true));
+    trigger.addEventListener('click', () => showDeck(deck.dataset.deckOpen !== 'true'));
+    demo.querySelector('[data-deck-action="open"]')!.addEventListener('click', () => showDeck(true));
+    demo.querySelector('[data-deck-action="close"]')!.addEventListener('click', () => showDeck(false));
+    demo.querySelector('[data-deck-action="clear"]')!.addEventListener('click', () => {
+      updateYourCard(trigger, {value:null});void updateVotingDeck(deck, {selectedValue:null}, settings);
+    });
+    deck.addEventListener('click', event => {
+      const button = (event.target as Element).closest<HTMLButtonElement>('button[data-card]');
+      if (!button || button.disabled || deck.inert) return;
+      const value = button.dataset.card as import('../components/card-artwork/geometry').NumericInput;
+      updateYourCard(trigger, {value});void updateVotingDeck(deck, {selectedValue:value,open:false}, settings);
+    });
+    deck.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {event.preventDefault();showDeck(false);}
+    });
+  }
 </script>

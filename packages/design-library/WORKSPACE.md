@@ -64,3 +64,6 @@ The `Avatar.astro` component and optional browser presentation helper are docume
 
 The non-interactive Small `InformationPill.astro` component is documented in
 [INFORMATION_PILL.md](INFORMATION_PILL.md).
+
+The `VotingDeck.astro` component and original-prototype native browser motion helper are
+documented in [VOTING_DECK.md](VOTING_DECK.md).

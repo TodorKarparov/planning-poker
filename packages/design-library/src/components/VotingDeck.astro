@@ -1,0 +1,54 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import VotingCard from './VotingCard.astro';
+import { numericValues, type NumericInput, type ArtworkSize } from './card-artwork/geometry';
+
+interface Props extends HTMLAttributes<'div'> {
+  size?: ArtworkSize;
+  selectedValue?: NumericInput | null;
+  open?: boolean;
+  disabled?: boolean;
+  label?: string;
+}
+const { size = 'lg', selectedValue = null, open = false, disabled = false,
+  label = 'Choose your voting card', id = `voting-deck-${crypto.randomUUID()}`,
+  class: className, 'class:list': classList, ...attributes } = Astro.props;
+if (selectedValue !== null && !numericValues.includes(String(selectedValue) as typeof numericValues[number])) throw new RangeError(`Unsupported deck value: ${selectedValue}`);
+const rootAttributes: HTMLAttributes<'div'> = { ...attributes, id, inert: !open, 'aria-hidden': open ? undefined : true };
+---
+<div {...rootAttributes} class:list={['pp-voting-deck', className, classList]}
+  data-voting-deck data-deck-size={size} data-deck-open={String(open)} data-deck-disabled={String(disabled)}
+  data-deck-selected={selectedValue === null ? '' : String(selectedValue)}>
+  <div class="pp-voting-deck__viewport" data-deck-viewport>
+    <fieldset class="pp-voting-deck__group" data-deck-group hidden={!open} disabled={disabled || !open}>
+      <legend class="pp-voting-deck__legend">{label}</legend>
+      <div class="pp-voting-deck__row">
+        {numericValues.map((value,i) => <span class="pp-voting-deck__item" data-deck-item data-deck-card data-deck-index={i}
+          style={`--i:${i};--spread:${360-i*70}px;--tilt:${(i-4)*1.5}deg;--settle:${i<5?-5:5}px`}>
+          <VotingCard value={value} size={size} selected={selectedValue !== null && String(selectedValue) === value} data-card={value} />
+        </span>)}
+      </div>
+    </fieldset>
+  </div>
+</div>
+
+<style>
+  .pp-voting-deck { --_deck-card-width: 118px; --_deck-card-height: 167px; width: 100%; min-width: 0; }
+  .pp-voting-deck[data-deck-size='sm'] { --_deck-card-width: 100px; --_deck-card-height: 142px; }
+  .pp-voting-deck__viewport {
+    box-sizing: border-box;
+    width: 100%;
+    height: calc(var(--_deck-card-height) + 179px);
+    /* Preserve layout; room for the original 155px rise and -7px overshoot. */
+    padding: 12px 12px 167px;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  .pp-voting-deck__group { width: max-content; min-width: 0; margin: 0; padding: 0; border: 0; }
+  .pp-voting-deck__row { display: flex; align-items: start; gap: 10px; }
+  .pp-voting-deck__item { display: inline-flex; flex: none; width: var(--_deck-card-width); height: var(--_deck-card-height); transform-origin: 50% 85%; }
+  /* The browser helper alone owns animation: no automatic CSS opening on close. */
+  .pp-voting-deck[data-deck-motion] .pp-voting-deck__item { will-change: transform, opacity; }
+  .pp-voting-deck__legend { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .pp-voting-deck__group[hidden], .pp-voting-deck[hidden] { display: none; }
+</style>
