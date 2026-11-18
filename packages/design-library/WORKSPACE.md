@@ -61,3 +61,6 @@ The presentational `CardArtwork.astro` component is documented in
 
 The `Avatar.astro` component and optional browser presentation helper are documented in
 [AVATAR.md](AVATAR.md), including explicit one-shot voting and synchronized reveal animations.
+
+The non-interactive Small `InformationPill.astro` component is documented in
+[INFORMATION_PILL.md](INFORMATION_PILL.md).

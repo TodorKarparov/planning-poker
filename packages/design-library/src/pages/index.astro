@@ -6,6 +6,7 @@ import CardArtwork from '../components/CardArtwork.astro';
 import VotingCard from '../components/VotingCard.astro';
 import YourCard from '../components/YourCard.astro';
 import Avatar from '../components/Avatar.astro';
+import InformationPill from '../components/InformationPill.astro';
 import { numericValues } from '../components/card-artwork/geometry';
 
 const variants = ['primary', 'secondary'] as const;
@@ -381,6 +382,34 @@ const textFieldExamples = [
       </aside>
     </section>
 
+    <section aria-labelledby="information-pill-heading" class="information-pill-showcase">
+      <h2 id="information-pill-heading" class="text-heading-lg">InformationPill</h2>
+      <p>A non-interactive Small status pill. Width follows the message; the background remains transparent.
+        The 2px purple border uses the exact 6px dash / 6px gap pattern.</p>
+      <div class="pill-message-list">
+        <InformationPill>Waiting for host to start voting</InformationPill>
+        <InformationPill>Pick your card</InformationPill>
+        <InformationPill>Waiting for others to vote</InformationPill>
+      </div>
+      <section class="pill-room-review">
+        <h3 class="text-heading-md">At the center of the table</h3>
+        <p class="text-body-sm">A 550 × 220px comparison panel using the inspected Small room's table
+          dimensions and background. The pill adds no fill or interaction.</p>
+        <div class="pill-room-panel"><InformationPill>Waiting for others to vote</InformationPill></div>
+      </section>
+      <section class="pill-wrap-review">
+        <h3 class="text-heading-md">Narrow layouts</h3>
+        <p class="text-body-sm">Text stays on one line when it fits. Smaller containers allow word wrapping
+          and a taller pill while retaining padding and the exact border pattern.</p>
+        <div class="pill-wrap-grid">
+          <div class="pill-wrap-example"><p class="text-body-xs">240px container</p><div style="width:240px;max-width:100%"><InformationPill>Waiting for host to start voting</InformationPill></div></div>
+          <div class="pill-wrap-example"><p class="text-body-xs">160px container</p><div style="width:160px;max-width:100%"><InformationPill>Waiting for others to vote</InformationPill></div></div>
+        </div>
+      </section>
+      <p class="text-body-sm">No button semantics, focus stop, interactive states, or automatic live region.
+        The application decides whether and how changing messages should be announced.</p>
+    </section>
+
     <footer class="text-body-sm">
       <p>Development showcase only. Foundation tokens and the standalone preview.html remain available.</p>
     </footer>
@@ -419,6 +448,11 @@ const textFieldExamples = [
   .state-example :global(.pp-button--secondary[data-preview-state='pressed']) { --_button-shadow: var(--shadow-button-secondary-pressed); }
   .state-example :global(.pp-button--primary[data-preview-state='disabled']) { --_button-fill: var(--color-border-cards); }
 
+  .pill-message-list { min-width: 0; grid-template-columns: minmax(0, 1fr); display: grid; justify-items: start; gap: var(--spacing-16); }
+  .pill-room-review, .pill-wrap-review { grid-template-columns: minmax(0, 1fr); display: grid; gap: var(--spacing-16); min-width: 0; }
+  .pill-room-panel { grid-template-columns: minmax(0, 1fr); display: grid; place-items: center; box-sizing: border-box; width: 550px; max-width: 100%; min-height: 220px; padding: var(--spacing-24); border-radius: var(--radius-2xl); background: var(--color-primary-subtle); }
+  .pill-wrap-grid { display: flex; flex-wrap: wrap; gap: var(--spacing-32); }
+  .pill-wrap-example { display: grid; gap: var(--spacing-12); min-width: 0; max-width: 100%; }
   .avatar-motion-demo { display: grid; gap: var(--spacing-16); }
   .avatar-motion-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-16); }
   .avatar-motion-controls select { font: inherit; }
