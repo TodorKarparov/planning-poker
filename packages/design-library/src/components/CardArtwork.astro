@@ -1,0 +1,69 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { artworkGeometry, numericValues, type NumericInput, type NumericValue, type ArtworkSize, type ArtworkContext } from './card-artwork/geometry';
+import '../../tokens/index.css';
+
+interface Props extends Omit<HTMLAttributes<'span'>, 'role' | 'tabindex' | 'aria-hidden'> {
+  value: NumericInput;
+  size?: ArtworkSize;
+  context?: ArtworkContext;
+  selected?: boolean;
+}
+const { value, size = 'lg', context = 'deck', selected = false, class: className, 'class:list': classList, style, ...attributes } = Astro.props;
+const numericValue = String(value) as NumericValue;
+if (!numericValues.includes(numericValue)) throw new RangeError(`Unsupported card value: ${value}`);
+const geometry = artworkGeometry(numericValue, size, context);
+const { text } = geometry;
+const centerSize = context === 'deck'
+  ? `var(--text-card-value-${size}-font-size)`
+  : size === 'lg' ? '56px' : 'var(--text-card-value-lg-font-size)';
+const cornerSize = context === 'deck'
+  ? `var(--text-card-corner-${size}-font-size)`
+  : size === 'lg' ? '28px' : 'var(--text-card-corner-lg-font-size)';
+---
+
+<span
+  {...attributes}
+  aria-hidden="true"
+  class:list={['pp-card-artwork', { 'pp-card-artwork--selected': selected && context === 'deck' }, className, classList]}
+  data-artwork-context={context}
+  data-artwork-size={size}
+  data-artwork-value={numericValue}
+  style={`--_card-width: ${geometry.width}px; --_card-height: ${geometry.height}px; --_card-radius: ${geometry.radius}px; --_card-center-size: ${centerSize}; --_card-corner-size: ${cornerSize}; ${style ?? ''}`}
+>
+  <svg width={geometry.width} height={geometry.height} viewBox={`0 0 ${geometry.width} ${geometry.height}`} aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <g transform={`translate(${geometry.x} ${geometry.y})`}>
+      <image href={geometry.border} width={geometry.imageWidth} height={geometry.imageHeight} />
+      <text class="pp-card-artwork__center" x={text.center[0]} y={text.center[1]}>{numericValue}</text>
+      <text class="pp-card-artwork__corner" x={text.top[0]} y={text.top[1]}>{numericValue}</text>
+      <text class="pp-card-artwork__corner" transform={`translate(${text.bottom[0]} ${text.bottom[1]}) rotate(180)`} x={text.bottom[2]} y={text.bottom[3]}>{numericValue}</text>
+    </g>
+  </svg>
+</span>
+
+<style>
+  .pp-card-artwork {
+    display: inline-flex;
+    flex: none;
+    width: var(--_card-width);
+    height: var(--_card-height);
+    border-radius: var(--_card-radius);
+    vertical-align: middle;
+    line-height: 0;
+  }
+  .pp-card-artwork--selected { box-shadow: var(--shadow-card-selected); }
+  svg { display: block; overflow: visible; pointer-events: none; }
+  text { fill: var(--color-primary-light); font-style: normal; letter-spacing: 0; }
+  .pp-card-artwork__center {
+    font-family: var(--text-card-value-lg-font-family);
+    font-weight: var(--text-card-value-lg-font-weight);
+    font-size: var(--_card-center-size);
+    letter-spacing: var(--text-card-value-lg-letter-spacing);
+  }
+  .pp-card-artwork__corner {
+    font-family: var(--text-card-corner-lg-font-family);
+    font-weight: var(--text-card-corner-lg-font-weight);
+    font-size: var(--_card-corner-size);
+    letter-spacing: var(--text-card-corner-lg-letter-spacing);
+  }
+</style>

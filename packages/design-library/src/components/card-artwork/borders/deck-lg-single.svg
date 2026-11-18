@@ -1,0 +1,7 @@
+<svg width="120" height="169" viewBox="0 0 120 169" fill="none" xmlns="http://www.w3.org/2000/svg">
+<!-- Figma 78:4261: original curves; covered border intervals removed as open paths. -->
+<path d="M1 7C1 3.68629 3.68629 1 7 1H113C116.314 1 119 3.68629 119 7V162C119 165.314 116.314 168 113 168H7C3.68629 168 1 165.314 1 162V7Z" fill="white"/>
+<path d="M26 8.25L94 8.25L107 8.25C109.623 8.25 111.75 10.3766 111.75 13L111.75 36L111.75 133" stroke="#A798FD" stroke-width="1.5"/>
+<path d="M94 160.75L26 160.75L13 160.75C10.3766 160.75 8.25 158.623 8.25 156L8.25 133L8.25 36" stroke="#A798FD" stroke-width="1.5"/>
+<path d="M113 0.5C116.59 0.5 119.5 3.41015 119.5 7V162C119.5 165.59 116.59 168.5 113 168.5H7C3.41015 168.5 0.5 165.59 0.5 162V7C0.5 3.41015 3.41015 0.5 7 0.5H113Z" stroke="#C6BFE9"/>
+</svg>

@@ -2,10 +2,23 @@
 import ShowcaseLayout from '../layouts/ShowcaseLayout.astro';
 import Button from '../components/Button.astro';
 import TextField from '../components/TextField.astro';
+import CardArtwork from '../components/CardArtwork.astro';
+import VotingCard from '../components/VotingCard.astro';
+import { numericValues } from '../components/card-artwork/geometry';
 
 const variants = ['primary', 'secondary'] as const;
 const sizes = ['lg', 'sm'] as const;
 const states = ['default', 'hover', 'pressed', 'disabled'] as const;
+const votingCardExamples = [
+  { title: 'Default', selected: false, disabled: false, preview: 'default' },
+  { title: 'Hover', selected: false, disabled: false, preview: 'hover' },
+  { title: 'Selected', selected: true, disabled: false, preview: 'default' },
+  { title: 'Selected + hover', selected: true, disabled: false, preview: 'hover' },
+  { title: 'Keyboard focus', selected: false, disabled: false, preview: 'focus' },
+  { title: 'Selected + keyboard focus', selected: true, disabled: false, preview: 'focus' },
+  { title: 'Disabled', selected: false, disabled: true, preview: 'default' },
+  { title: 'Selected + disabled', selected: true, disabled: true, preview: 'default' },
+];
 const textFieldExamples = [
   { title: 'Default empty', focused: false, filled: false },
   { title: 'Default filled', focused: false, filled: true },
@@ -136,6 +149,97 @@ const textFieldExamples = [
       </section>
     </section>
 
+    <section aria-labelledby="card-artwork-heading" class="card-artwork-showcase">
+      <h2 id="card-artwork-heading" class="text-heading-lg">Numeric card artwork</h2>
+      <p>External SVG borders with intentional gaps and dynamic SVG values. This is decorative
+        artwork only; it contains no buttons, voting, or deck-toggle behavior.</p>
+      <p class="text-body-sm">Deck selection adds the existing glow. Numbered YourCard artwork
+        has no selection glow. Scroll the comparison horizontally on smaller screens.</p>
+      <div class="artwork-comparison">
+        <table>
+          <caption class="text-body-sm">All nine values, both sizes, and each supported appearance</caption>
+          <thead><tr>
+            <th scope="col">Value</th>
+            <th scope="col">Deck Large<br />Default</th>
+            <th scope="col">Deck Large<br />Selected</th>
+            <th scope="col">Deck Small<br />Default</th>
+            <th scope="col">Deck Small<br />Selected</th>
+            <th scope="col">YourCard Large<br />Numbered</th>
+            <th scope="col">YourCard Small<br />Numbered</th>
+          </tr></thead>
+          <tbody>
+            {numericValues.map(value => (
+              <tr>
+                <th scope="row">{value}</th>
+                <td><CardArtwork value={value} /></td>
+                <td><CardArtwork value={value} selected /></td>
+                <td><CardArtwork value={value} size="sm" /></td>
+                <td><CardArtwork value={value} size="sm" selected /></td>
+                <td><CardArtwork value={value} context="your-card" /></td>
+                <td><CardArtwork value={value} context="your-card" size="sm" /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <aside class="field-accessibility-note">
+        <h3 class="text-heading-md">Geometry and validation notes</h3>
+        <p>The numbered Small YourCard is centered in a stable 120 × 170px footprint.
+          Original outside strokes are preserved and may extend slightly beyond the layout box.</p>
+        <p>Figma provides only value 5 for numbered YourCard; the remaining values use the deck's
+          measured horizontal text offsets at YourCard font sizes. Review these derived compositions.
+          The original light-purple value color is preserved and needs contrast review before production.</p>
+        <p>The SVG is decorative and hidden from assistive technology. Future controls must provide
+          their own accessible name. The table headers identify each value and appearance here.</p>
+      </aside>
+    </section>
+
+    <section aria-labelledby="voting-card-heading" class="voting-card-showcase">
+      <h2 id="voting-card-heading" class="text-heading-lg">VotingCard</h2>
+      <p>A native button using the shared numeric artwork. Hover is temporary; selection is
+        supplied by the application. Both use one identical glow on the button.</p>
+      <p class="text-body-sm">The reference grid simulates hover and focus with showcase-only CSS.
+        Selected and disabled examples use real component props. Keyboard focus uses the approved purple outline
+        independently of selection; ordinary pointer clicks do not show it.</p>
+      {sizes.map(size => (
+        <section class="voting-size" aria-labelledby={`voting-${size}-heading`}>
+          <h3 id={`voting-${size}-heading`} class="text-heading-md">{size === 'lg' ? 'Large · 118 × 167px' : 'Small · 100 × 142px'}</h3>
+          <div class="voting-state-grid">
+            {votingCardExamples.map(example => (
+              <div class="voting-state-example" data-voting-preview={example.preview}>
+                <h4 class="text-label-sm">{example.title}</h4>
+                <VotingCard value={size === 'lg' ? 5 : 13} size={size}
+                  selected={example.selected} disabled={example.disabled} tabindex={-1} />
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
+      <section aria-labelledby="voting-interactive-heading" class="voting-live">
+        <h3 id="voting-interactive-heading" class="text-heading-md">Try the real interactions</h3>
+        <p>Move the pointer onto and away from each card. The selected glow stays when you leave;
+          hovering a selected card does not intensify it. Use Tab, Enter, and Space to test native
+          focus and activation. Disabled cards cannot activate or receive hover feedback.</p>
+        <p class="text-body-sm">These examples have fixed selection props. Clicking does not select a
+          card, send a vote, or close a deck. The application will own those actions.</p>
+        <div class="voting-live-grid">
+          {sizes.map(size => (
+            <div class="voting-live-group">
+              <h4 class="text-label-sm">{size === 'lg' ? 'Large' : 'Small'}</h4>
+              <div class="voting-live-cards">
+                <div><VotingCard id={`voting-live-${size}`} size={size} value={0} /><p class="text-body-xs">Unselected</p></div>
+                <div><VotingCard id={`voting-live-selected-${size}`} size={size} value={13} selected /><p class="text-body-xs">Selected</p></div>
+                <div><VotingCard id={`voting-live-disabled-${size}`} size={size} value={5} disabled /><p class="text-body-xs">Disabled</p></div>
+                <div><VotingCard id={`voting-live-selected-disabled-${size}`} size={size} value={21} selected disabled /><p class="text-body-xs">Selected + disabled</p></div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+      <p class="text-body-sm">The artwork's original light-purple text contrast remains a known
+        issue for production review. No artwork colors or geometry have been changed.</p>
+    </section>
+
     <footer class="text-body-sm">
       <p>Development showcase only. Foundation tokens and the standalone preview.html remain available.</p>
     </footer>
@@ -173,6 +277,25 @@ const textFieldExamples = [
   .state-example :global(.pp-button--primary[data-preview-state='pressed']) { --_button-shadow: var(--shadow-button-primary-pressed); }
   .state-example :global(.pp-button--secondary[data-preview-state='pressed']) { --_button-shadow: var(--shadow-button-secondary-pressed); }
   .state-example :global(.pp-button--primary[data-preview-state='disabled']) { --_button-fill: var(--color-border-cards); }
+
+  .voting-size { margin-top: var(--spacing-32); }
+  .voting-state-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--spacing-24); margin-top: var(--spacing-20); }
+  .voting-state-example { padding: var(--spacing-12); }
+  .voting-state-example > h4 { min-height: 40px; margin-bottom: var(--spacing-16); color: var(--color-text-secondary); }
+  .voting-state-example[data-voting-preview='hover'] :global(.pp-voting-card:enabled) { box-shadow: var(--shadow-card-selected); }
+  .voting-state-example[data-voting-preview='focus'] :global(.pp-voting-card:enabled) { outline: 2px solid var(--color-primary-main); outline-offset: 3px; }
+  .voting-live { display: grid; gap: var(--spacing-16); margin-top: var(--spacing-32); }
+  .voting-live-grid { display: grid; gap: var(--spacing-32); }
+  .voting-live-cards { display: flex; flex-wrap: wrap; align-items: start; gap: var(--spacing-24); padding: var(--spacing-16); }
+  .voting-live-cards p { margin-top: var(--spacing-12); color: var(--color-text-secondary); }
+
+  .artwork-comparison { overflow-x: auto; max-width: 100%; }
+  .artwork-comparison table { border-collapse: separate; border-spacing: 0; width: 100%; }
+  .artwork-comparison caption { text-align: left; margin-bottom: var(--spacing-16); color: var(--color-text-secondary); }
+  .artwork-comparison th { font: var(--text-label-sm-font-weight) var(--text-label-sm-font-size)/var(--text-label-sm-line-height) var(--text-label-sm-font-family); }
+  .artwork-comparison td, .artwork-comparison th { padding: var(--spacing-16) var(--spacing-12); text-align: center; vertical-align: middle; }
+  .artwork-comparison tbody th { color: var(--color-text-secondary); }
+  .artwork-comparison tbody tr + tr > * { border-top: 1px solid var(--color-border-subtle); }
 
   .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-32); padding: var(--spacing-8); }
   .field-example { width: 360px; max-width: 100%; min-width: 0; }
