@@ -67,3 +67,6 @@ The non-interactive Small `InformationPill.astro` component is documented in
 
 The `VotingDeck.astro` component and original-prototype native browser motion helper are
 documented in [VOTING_DECK.md](VOTING_DECK.md).
+
+The form-level `InlineAlert.astro` component is documented in
+[INLINE_ALERT.md](INLINE_ALERT.md).

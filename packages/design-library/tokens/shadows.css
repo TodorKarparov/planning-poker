@@ -15,4 +15,6 @@
   --shadow-modal: 0px 4px 30px -2px rgb(42% 38% 66.3% / 0.2);
   --shadow-text-field-focus: 0px 0px 0px 4px #EFECFF;
   --shadow-text-field-focus-error: 0px 0px 0px 4px #F6DFDF;
+  /* InlineAlert: Figma 282:27069, DROP_SHADOW radius 24, opacity 12%. */
+  --shadow-inline-alert: 0px 8px 24px 0px rgb(211 93 93 / 0.12);
 }

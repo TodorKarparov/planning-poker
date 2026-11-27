@@ -1,0 +1,76 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import alertCircle from './inline-alert/alert-circle.svg?url&no-inline';
+import '../../tokens/index.css';
+
+interface Props extends Omit<HTMLAttributes<'div'>, 'title'> {
+  title: string;
+  description?: string;
+}
+
+const { title, description = '', class: className, 'class:list': classList, ...attributes } = Astro.props;
+---
+
+<div {...attributes} class:list={['pp-inline-alert', className, classList]}>
+  <svg class="pp-inline-alert__border" aria-hidden="true" focusable="false" width="100%" height="100%">
+    <rect x="0.75" y="0.75" rx="9.25" />
+  </svg>
+  <span class="pp-inline-alert__icon" aria-hidden="true">
+    <img src={alertCircle} width="18" height="18" alt="" draggable="false" />
+  </span>
+  <div class="pp-inline-alert__text">
+    <p class="pp-inline-alert__title text-label-sm" data-inline-alert-title>{title}</p>
+    <p class="pp-inline-alert__description text-body-xs" data-inline-alert-description><slot>{description}</slot></p>
+  </div>
+</div>
+
+<style>
+  .pp-inline-alert {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: var(--spacing-12) var(--spacing-16);
+    border-radius: var(--radius-md);
+    background: var(--color-background-cards);
+    box-shadow: var(--shadow-inline-alert);
+  }
+
+  /* Figma's INSIDE stroke is excluded from Auto Layout. SVG preserves its
+     fractional 1.5px width, which CSS borders round to 1px on 1x displays. */
+  .pp-inline-alert__border {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .pp-inline-alert__border rect {
+    width: calc(100% - 1.5px);
+    height: calc(100% - 1.5px);
+    fill: none;
+    stroke: var(--color-error-border);
+    stroke-width: 1.5px;
+  }
+
+  .pp-inline-alert__icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    box-sizing: border-box;
+    width: 36px;
+    height: 36px;
+    padding: var(--spacing-8);
+    border-radius: var(--radius-full);
+    background: var(--color-error-background);
+  }
+
+  .pp-inline-alert__icon img { display: block; }
+  .pp-inline-alert__text { flex: 1; min-width: 0; display: grid; gap: var(--spacing-2); }
+  .pp-inline-alert__title, .pp-inline-alert__description { margin: 0; overflow-wrap: anywhere; }
+  .pp-inline-alert__title { color: var(--color-text-primary); }
+  .pp-inline-alert__description { color: var(--color-text-secondary); }
+  .pp-inline-alert__description:empty, .pp-inline-alert[hidden] { display: none; }
+</style>

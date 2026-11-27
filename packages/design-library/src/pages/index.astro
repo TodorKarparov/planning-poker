@@ -8,6 +8,7 @@ import YourCard from '../components/YourCard.astro';
 import Avatar from '../components/Avatar.astro';
 import InformationPill from '../components/InformationPill.astro';
 import VotingDeck from '../components/VotingDeck.astro';
+import InlineAlert from '../components/InlineAlert.astro';
 import { numericValues } from '../components/card-artwork/geometry';
 
 const variants = ['primary', 'secondary'] as const;
@@ -436,6 +437,36 @@ const textFieldExamples = [
         selected card (or first card) after opening and returns to YourCard when a focused deck closes.</p>
     </section>
 
+    <section aria-labelledby="inline-alert-heading" class="inline-alert-showcase">
+      <h2 id="inline-alert-heading" class="text-heading-lg">InlineAlert</h2>
+      <p>Compact form errors with optional descriptions. The parent controls the width; longer text
+        wraps naturally and the alert grows with its content.</p>
+      <div class="inline-alert-examples">
+        <div class="inline-alert-example">
+          <h3 class="text-heading-md">Title only</h3>
+          <InlineAlert title="Something went wrong" />
+        </div>
+        <div class="inline-alert-example">
+          <h3 class="text-heading-md">One-line description</h3>
+          <InlineAlert title="We couldn’t join the room." description="Please try again." />
+        </div>
+        <div class="inline-alert-example">
+          <h3 class="text-heading-md">Multiline description</h3>
+          <InlineAlert title="Room creation failed">We couldn’t create your room.<br />Please try again.</InlineAlert>
+        </div>
+        <div class="inline-alert-example">
+          <h3 class="text-heading-md">Room is full — Figma example</h3>
+          <InlineAlert title="This room is full." description="Ask the host if a spot becomes available." />
+        </div>
+      </div>
+      <div class="inline-alert-narrow-example">
+        <h3 class="text-heading-md">Narrow container (240px)</h3>
+        <InlineAlert title="This room is full." description="Ask the host if a spot becomes available." />
+      </div>
+      <p class="text-body-sm">These examples have no automatic announcements or focus stops. The application
+        controls when errors appear and whether they need alert or live-region semantics.</p>
+    </section>
+
     <footer class="text-body-sm">
       <p>Development showcase only. Foundation tokens and the standalone preview.html remain available.</p>
     </footer>
@@ -474,6 +505,9 @@ const textFieldExamples = [
   .state-example :global(.pp-button--secondary[data-preview-state='pressed']) { --_button-shadow: var(--shadow-button-secondary-pressed); }
   .state-example :global(.pp-button--primary[data-preview-state='disabled']) { --_button-fill: var(--color-border-cards); }
 
+  .inline-alert-examples { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 358px), 1fr)); gap: var(--spacing-32); }
+  .inline-alert-example { width: 358px; max-width: 100%; min-width: 0; display: grid; align-content: start; gap: var(--spacing-16); }
+  .inline-alert-narrow-example { width: 240px; max-width: 100%; min-width: 0; }
   .deck-demo { display: grid; gap: var(--spacing-16); }
   .deck-demo-controls { display: flex; flex-wrap: wrap; gap: var(--spacing-16); }
   .deck-demo-layout { display: grid; grid-template-columns: 168px minmax(0, 1fr); align-items: start; gap: var(--spacing-24); }
