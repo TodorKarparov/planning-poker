@@ -70,3 +70,6 @@ documented in [VOTING_DECK.md](VOTING_DECK.md).
 
 The form-level `InlineAlert.astro` component is documented in
 [INLINE_ALERT.md](INLINE_ALERT.md).
+
+The presentational `LoadingSpinner.astro` component is documented in
+[LOADING_SPINNER.md](LOADING_SPINNER.md).

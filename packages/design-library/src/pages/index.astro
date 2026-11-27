@@ -9,6 +9,7 @@ import Avatar from '../components/Avatar.astro';
 import InformationPill from '../components/InformationPill.astro';
 import VotingDeck from '../components/VotingDeck.astro';
 import InlineAlert from '../components/InlineAlert.astro';
+import LoadingSpinner from '../components/LoadingSpinner.astro';
 import { numericValues } from '../components/card-artwork/geometry';
 
 const variants = ['primary', 'secondary'] as const;
@@ -467,6 +468,38 @@ const textFieldExamples = [
         controls when errors appear and whether they need alert or live-region semantics.</p>
     </section>
 
+    <section aria-labelledby="loading-spinner-heading" class="loading-spinner-showcase">
+      <h2 id="loading-spinner-heading" class="text-heading-lg">LoadingSpinner</h2>
+      <p>The complete ring starts at Figma Phase 4 and loops clockwise through Phases 2, 3 and 4.
+        Each transition takes 300ms, with a 1ms hold at each pose (903ms per cycle).</p>
+      <div class="spinner-example-grid">
+        <div class="spinner-example">
+          <h3 class="text-heading-md">Animated default</h3>
+          <div class="spinner-stage"><LoadingSpinner /></div>
+        </div>
+        <div class="spinner-example">
+          <h3 class="text-heading-md">Beside visible loading text</h3>
+          <div class="spinner-stage spinner-with-message"><LoadingSpinner /><p class="text-body-md">Creating your room…</p></div>
+        </div>
+        <div class="spinner-example">
+          <h3 class="text-heading-md">Independently labelled</h3>
+          <div class="spinner-stage"><LoadingSpinner label="Loading room" /></div>
+          <p class="text-body-sm">Accessible name: “Loading room”. No automatic announcement.</p>
+        </div>
+        <div class="spinner-example">
+          <h3 class="text-heading-md">Pale background</h3>
+          <div class="spinner-stage spinner-stage--pale"><LoadingSpinner /></div>
+        </div>
+        <div class="spinner-example spinner-preview--reduced">
+          <h3 class="text-heading-md">Reduced-motion reference</h3>
+          <div class="spinner-stage"><LoadingSpinner /><p class="text-body-md">Loading your room…</p></div>
+        </div>
+      </div>
+      <p class="text-body-sm">48 × 48px logical size; the 8px ring extends 4px outside each edge to
+        56 × 56px. The center is transparent and the white gradient stop stays opaque on pale backgrounds.
+        Reduced-motion preferences show the static complete ring.</p>
+    </section>
+
     <footer class="text-body-sm">
       <p>Development showcase only. Foundation tokens and the standalone preview.html remain available.</p>
     </footer>
@@ -505,6 +538,13 @@ const textFieldExamples = [
   .state-example :global(.pp-button--secondary[data-preview-state='pressed']) { --_button-shadow: var(--shadow-button-secondary-pressed); }
   .state-example :global(.pp-button--primary[data-preview-state='disabled']) { --_button-fill: var(--color-border-cards); }
 
+  .spinner-example-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: var(--spacing-24); }
+  .spinner-example { display: grid; align-content: start; gap: var(--spacing-16); min-width: 0; }
+  .spinner-stage { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-16); padding: var(--spacing-16); min-height: 80px; min-width: 0; background: var(--color-background-cards); border-radius: var(--radius-md); }
+  .spinner-stage--pale { background: var(--color-primary-subtle); }
+  .spinner-with-message p { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  /* Documentation-only simulation; production reduced motion uses the media query. */
+  .spinner-preview--reduced :global(.pp-loading-spinner__artwork) { animation: none; }
   .inline-alert-examples { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 358px), 1fr)); gap: var(--spacing-32); }
   .inline-alert-example { width: 358px; max-width: 100%; min-width: 0; display: grid; align-content: start; gap: var(--spacing-16); }
   .inline-alert-narrow-example { width: 240px; max-width: 100%; min-width: 0; }

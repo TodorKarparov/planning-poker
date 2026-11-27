@@ -1,0 +1,68 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import '../../tokens/index.css';
+
+interface Props extends HTMLAttributes<'span'> {
+  label?: string;
+}
+
+const { label, class: className, 'class:list': classList,
+  'aria-label': accessibleLabel = label?.trim() || undefined,
+  'aria-labelledby': labelledBy,
+  role, 'aria-hidden': ariaHidden,
+  ...attributes } = Astro.props;
+const named = Boolean(accessibleLabel || labelledBy?.trim());
+---
+
+<span {...attributes} class:list={['pp-loading-spinner', className, classList]}
+  role={role ?? (named ? 'img' : undefined)} aria-label={accessibleLabel}
+  aria-labelledby={labelledBy} aria-hidden={ariaHidden ?? (named ? undefined : true)}>
+  <span class="pp-loading-spinner__artwork" aria-hidden="true"></span>
+</span>
+
+<style>
+  .pp-loading-spinner {
+    display: inline-block;
+    position: relative;
+    box-sizing: border-box;
+    width: 48px;
+    height: 48px;
+    flex: none;
+    overflow: visible;
+    vertical-align: middle;
+  }
+
+  /* Figma's 48px path has an 8px centered stroke: outer diameter 56px,
+     inner diameter 40px. The 4px overflow does not change the logical box. */
+  .pp-loading-spinner__artwork {
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    width: 56px;
+    height: 56px;
+    border-radius: var(--radius-full);
+    background-image: var(--gradient-spinner);
+    /* A vector circle gives both edges the same antialiasing as Figma's stroke. */
+    -webkit-mask-image: url('./loading-spinner/ring-mask.svg');
+    mask-image: url('./loading-spinner/ring-mask.svg');
+    transform-origin: 50% 50%;
+    transform: rotate(-68.9030782012deg);
+    animation: pp-spinner-loop 903ms linear infinite;
+  }
+
+  /* Phase 4 -> 2 -> 3 -> 4. Each pose holds for 1ms, then transitions
+     linearly for 300ms. Percentages are elapsed milliseconds / 903 * 100.
+     The final orientation equals the initial orientation plus one clockwise turn. */
+  @keyframes pp-spinner-loop {
+    0%, 0.1107419712% { transform: rotate(-68.9030782012deg); }
+    33.3333333333%, 33.4440753045% { transform: rotate(0deg); }
+    66.6666666667%, 66.7774086379% { transform: rotate(178deg); }
+    100% { transform: rotate(291.0969217988deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pp-loading-spinner__artwork { animation: none; }
+  }
+
+  .pp-loading-spinner[hidden] { display: none; }
+</style>
