@@ -26,6 +26,7 @@ From the repository root:
 ```sh
 npm test --workspace=planning-poker-design-library
 npm run test:browser --workspace=planning-poker-design-library
+npm run test:consumer --workspace=planning-poker-design-library
 npm run check:design-library
 npm run build:design-library
 ```
@@ -46,6 +47,7 @@ Alternatively, use an installed Google Chrome with the existing test-suite switc
 
 ```sh
 VOTINGCARD_BROWSER_CHANNEL=chrome npm run test:browser --workspace=planning-poker-design-library
+VOTINGCARD_BROWSER_CHANNEL=chrome npm run test:consumer --workspace=planning-poker-design-library
 ```
 
 Browser tests require permission to launch a browser and serve localhost. Internet
@@ -53,6 +55,29 @@ access to Google Fonts is needed for typography checks; a font download failure
 is not evidence of visual fidelity. TextField tests include Chrome light/dark
 forced-colors emulation; cross-browser and assistive-technology review remain
 integration tasks. No automated suite certifies complete accessibility.
+
+### Independent package consumer smoke test
+
+`test:consumer` runs `tests/consumer/package.test.mjs`. It packs the library with
+`npm pack --ignore-scripts`, extracts that tarball into a temporary Astro project's
+own `node_modules`, and builds the checked-in `tests/consumer/fixture/` page using
+only public package imports. The consumer lives outside the monorepo and has no
+showcase sources or workspace-library symlink. It reuses the installed Astro
+toolchain through a separate Astro symlink, avoiding downloads, new dependencies
+and lockfile changes. Its temporary project/archive/cache are removed afterward.
+
+The test verifies all 12 component exports, both token import forms, and all four
+browser helper modules. Chrome checks styles, actual font loading (including
+Alumni Sans), external SVG card borders, crown PNGs, the spinner mask, native form
+and keyboard behavior, zero/multi-digit presentation updates, and modal focus
+restoration. A `/consumer/` deployment base also exercises generated asset URLs.
+Private source paths remain blocked and showcase files remain absent from the
+package. Use this smoke test alongside the more detailed component/browser suites.
+
+This is a packed-package build/browser check with the currently installed Astro
+version, not a clean registry install or a compatibility matrix for all Astro
+versions, browsers, deployment adapters or application CSS. External font requests
+still need network access. The package remains private; this test does not publish it.
 
 ## Build and preview
 
@@ -63,7 +88,7 @@ npm run preview --workspace=planning-poker-design-library
 
 Preview serves the local static showcase build in `packages/design-library/dist/`.
 From this package directory, the equivalent scripts are `npm run dev`, `npm test`,
-`npm run test:browser`, `npm run check`, `npm run build`, and `npm run preview`.
+`npm run test:browser`, `npm run test:consumer`, `npm run check`, `npm run build`, and `npm run preview`.
 
 ## Package structure
 
@@ -75,6 +100,7 @@ src/pages/index.astro           Development-only component showcase at /
 src/styles/global.css           Showcase-only global styles
 tests/*.test.mjs                Component rendering/contract tests
 tests/browser/*.test.mjs        Native browser interaction/layout/motion tests
+tests/consumer/                 Packed-package consumer test and isolated Astro page
 astro.config.mjs                Static showcase configuration
 tsconfig.json                   Strict Astro TypeScript configuration
 preview.html                    Standalone foundation reference

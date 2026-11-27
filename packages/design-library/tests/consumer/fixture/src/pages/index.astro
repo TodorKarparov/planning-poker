@@ -1,0 +1,103 @@
+---
+import 'planning-poker-design-library/tokens';
+import 'planning-poker-design-library/tokens/colors.css';
+import Button from 'planning-poker-design-library/components/Button.astro';
+import TextField from 'planning-poker-design-library/components/TextField.astro';
+import CardArtwork from 'planning-poker-design-library/components/CardArtwork.astro';
+import VotingCard from 'planning-poker-design-library/components/VotingCard.astro';
+import YourCard from 'planning-poker-design-library/components/YourCard.astro';
+import VotingDeck from 'planning-poker-design-library/components/VotingDeck.astro';
+import Avatar from 'planning-poker-design-library/components/Avatar.astro';
+import InformationPill from 'planning-poker-design-library/components/InformationPill.astro';
+import InlineAlert from 'planning-poker-design-library/components/InlineAlert.astro';
+import LoadingSpinner from 'planning-poker-design-library/components/LoadingSpinner.astro';
+import FeedbackPanel from 'planning-poker-design-library/components/FeedbackPanel.astro';
+import Dialog from 'planning-poker-design-library/components/Dialog.astro';
+---
+<html lang="en">
+  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width" /><title>Package consumer smoke test</title></head>
+  <body>
+    <h1 class="text-display-welcome">Independent consumer</h1>
+    <form id="form">
+      <TextField id="name" label="Participant name" name="participant" required hint="Choose a display name." />
+      <Button id="ordinary" size="sm">Ordinary action</Button>
+      <Button id="submit" size="sm" type="submit">Submit</Button>
+      <Button id="disabled" size="sm" disabled>Unavailable</Button>
+    </form>
+    <Button id="link" size="sm" variant="secondary" href="#destination">Go to destination</Button>
+    <InformationPill id="pill">Pick your card</InformationPill>
+    <InlineAlert id="alert" title="This room is full" description="Try joining another room." />
+    <LoadingSpinner id="spinner" label="Loading table" />
+    <section aria-label="Card artwork" class="artwork-grid">
+      {(['lg', 'sm'] as const).map(size => (['deck', 'your-card'] as const).map(context =>
+        ([0, 5, 13] as const).map(value => <CardArtwork id={`artwork-${size}-${context}-${value}`} {size} {context} {value} />)))}
+    </section>
+    <VotingCard id="vote" value={0} size="sm" selected />
+    <div class="avatars">
+      <Avatar id="host" name="Ada Lovelace" host />
+      <Avatar id="self" name="Grace Hopper" size="sm" host currentUser />
+    </div>
+    <Button id="record-vote" size="sm">Record participant vote</Button>
+    <Button id="reveal" size="sm">Reveal estimates</Button>
+    <YourCard id="own-card" size="sm" disabled={false} />
+    <VotingDeck id="deck" size="sm" />
+    <Button id="show-dialog" size="sm">Open feedback</Button>
+    <Dialog id="feedback">
+      <FeedbackPanel id="panel" title="Connection lost">
+        Trying to reconnect.
+        <LoadingSpinner slot="indicator" />
+        <Button id="close-dialog" slot="actions" size="sm" variant="secondary">Leave room</Button>
+      </FeedbackPanel>
+    </Dialog>
+    <p id="destination">Destination</p>
+    <script>
+      import { updateYourCard } from 'planning-poker-design-library/your-card';
+      import { updateAvatar, updateAvatars } from 'planning-poker-design-library/avatar';
+      import { updateVotingDeck } from 'planning-poker-design-library/voting-deck';
+      import { initializeDialog, openDialog, closeDialog } from 'planning-poker-design-library/dialog';
+
+      const own = document.querySelector<HTMLButtonElement>('#own-card')!;
+      const deck = document.querySelector<HTMLElement>('#deck')!;
+      const dialog = document.querySelector<HTMLDialogElement>('#feedback')!;
+      const host = document.querySelector<HTMLElement>('#host')!;
+      const self = document.querySelector<HTMLElement>('#self')!;
+      const options = { trigger: own, focusOnOpen: true };
+      initializeDialog(dialog);
+      own.addEventListener('click', () => {
+        void updateVotingDeck(deck, { open: own.getAttribute('aria-expanded') !== 'true' }, options);
+      });
+      deck.addEventListener('click', event => {
+        const button = (event.target as Element).closest<HTMLButtonElement>('button');
+        if (!button) return;
+        // This is consumer-owned state/interaction, outside the reusable components.
+        const value = button.value as '0' | '1' | '2' | '3' | '5' | '8' | '13' | '21' | '34';
+        updateYourCard(own, { value });
+        void updateVotingDeck(deck, { selectedValue: value, open: false }, options);
+      });
+      document.querySelector('#record-vote')!.addEventListener('click', () => {
+        updateAvatar(host, { voted: true }, { motion: 'vote', eventKey: 'consumer-vote' });
+      });
+      document.querySelector('#reveal')!.addEventListener('click', () => {
+        updateAvatars([
+          { element: host, presentation: { voted: true, revealed: true, value: 0 } },
+          { element: self, presentation: { voted: true, revealed: true, value: 13 } },
+        ], { motion: 'reveal', eventKey: 'consumer-reveal' });
+      });
+      document.querySelector('#show-dialog')!.addEventListener('click', () => openDialog(dialog));
+      document.querySelector('#close-dialog')!.addEventListener('click', () => closeDialog(dialog));
+      document.querySelector<HTMLFormElement>('#form')!.addEventListener('submit', event => {
+        event.preventDefault();
+        const form = event.currentTarget as HTMLFormElement;
+        form.dataset.submission = String(new FormData(form).get('participant'));
+      });
+      document.documentElement.dataset.consumerReady = 'true';
+    </script>
+    <style is:global>
+      /* Consumer-owned layout only: no library or showcase selectors/overrides. */
+      body { margin: 24px; background: var(--color-background-main); color: var(--color-text-primary); font-family: var(--font-family-poppins); }
+      form { display: grid; gap: 16px; width: min(360px, 100%); }
+      .artwork-grid { display: flex; flex-wrap: wrap; gap: 16px; margin-block: 32px; }
+      .avatars { display: flex; gap: 24px; margin-block: 48px; }
+    </style>
+  </body>
+</html>

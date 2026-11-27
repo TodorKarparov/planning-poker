@@ -19,6 +19,11 @@ Open the URL printed by Astro to review the component showcase. See
 package structure; [WORKSPACE.md](WORKSPACE.md) covers workspace integration.
 Follow [AGENTS.md](AGENTS.md) when developing components.
 
+Run `npm run test:consumer --workspace=planning-poker-design-library` to build and
+exercise an isolated Astro app against the actual packed library. See
+[SETUP.md](SETUP.md#independent-package-consumer-smoke-test) for its coverage,
+browser setup and limits; it complements the component and browser suites.
+
 ## Component inventory
 
 | Component | Purpose and documentation |
