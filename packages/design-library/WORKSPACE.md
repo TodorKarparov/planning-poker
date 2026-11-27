@@ -76,3 +76,6 @@ The presentational `LoadingSpinner.astro` component is documented in
 
 The composable `FeedbackPanel.astro` component is documented in
 [FEEDBACK_PANEL.md](FEEDBACK_PANEL.md).
+
+The native `Dialog.astro` wrapper and optional browser presentation helper are
+documented in [DIALOG.md](DIALOG.md).

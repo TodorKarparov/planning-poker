@@ -11,6 +11,7 @@ import VotingDeck from '../components/VotingDeck.astro';
 import InlineAlert from '../components/InlineAlert.astro';
 import LoadingSpinner from '../components/LoadingSpinner.astro';
 import FeedbackPanel from '../components/FeedbackPanel.astro';
+import Dialog from '../components/Dialog.astro';
 import { numericValues } from '../components/card-artwork/geometry';
 
 const variants = ['primary', 'secondary'] as const;
@@ -548,6 +549,33 @@ const textFieldExamples = [
         design issue; its approved colors are preserved.</p>
     </section>
 
+    <section aria-labelledby="dialog-heading">
+      <h2 id="dialog-heading" class="text-heading-lg">Dialog</h2>
+      <p>Native modal examples. Escape and backdrop dismissal can be disabled; explicit actions still close the preview.</p>
+      <div class="dialog-demo-controls">
+        <label><input id="dialog-demo-dismissible" type="checkbox" checked /> Allow Escape and backdrop dismissal</label>
+        <Button size="sm" data-dialog-demo-open="dialog-connection">Connection lost</Button>
+        <Button size="sm" variant="secondary" data-dialog-demo-open="dialog-failed">Reconnection failed</Button>
+      </div>
+      <p class="text-body-sm">Preview actions only close or switch examples. No reconnect or navigation logic is implemented.</p>
+      <Dialog id="dialog-connection" aria-labelledby="dialog-connection-panel-title" aria-describedby="dialog-connection-panel-description">
+        <FeedbackPanel id="dialog-connection-panel" title="Connection lost">
+          Trying to reconnect.<br />Please, wait...
+          <LoadingSpinner slot="indicator" />
+          <Button slot="actions" size="sm" variant="secondary" data-dialog-demo-close>Leave Room</Button>
+        </FeedbackPanel>
+      </Dialog>
+      <Dialog id="dialog-failed" aria-labelledby="dialog-failed-panel-title" aria-describedby="dialog-failed-panel-description">
+        <FeedbackPanel id="dialog-failed-panel" title="We couldn’t reconnect">
+          You can try again or leave the room and return to the homepage.
+          <Fragment slot="actions">
+            <Button size="sm" variant="secondary" data-dialog-demo-close>Leave Room</Button>
+            <Button size="sm" data-dialog-demo-retry>Try Again</Button>
+          </Fragment>
+        </FeedbackPanel>
+      </Dialog>
+    </section>
+
     <footer class="text-body-sm">
       <p>Development showcase only. Foundation tokens and the standalone preview.html remain available.</p>
     </footer>
@@ -555,6 +583,8 @@ const textFieldExamples = [
 </ShowcaseLayout>
 
 <style>
+  .dialog-demo-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-16); }
+  .dialog-demo-controls label { flex-basis: 100%; }
   .feedback-panel-examples { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 577px), 1fr)); gap: var(--spacing-32); }
   .feedback-panel-example { display: grid; align-content: start; gap: var(--spacing-16); min-width: 0; }
   .feedback-panel-stage { display: flex; justify-content: center; padding: var(--spacing-16); min-width: 0; background: var(--color-primary-subtle); border-radius: var(--radius-lg); }
@@ -563,7 +593,7 @@ const textFieldExamples = [
   h1, h2, h3, h4, p { margin: 0; }
   .eyebrow, .state-label, footer { color: var(--color-text-secondary); }
   main > section, .contrast-note { padding: var(--spacing-24); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-lg); background: var(--color-background-cards); margin-bottom: var(--spacing-24); }
-  main > section > * + *, .contrast-note > * + * { margin-top: var(--spacing-16); }
+  main > section > * + :not(dialog), .contrast-note > * + * { margin-top: var(--spacing-16); }
   .contrast-note { border-color: var(--color-error-border); background: var(--color-error-background); }
   .variant + .variant { margin-top: var(--spacing-40); }
   .size-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-32); margin-top: var(--spacing-20); }
@@ -684,6 +714,23 @@ const textFieldExamples = [
   import { updateYourCard } from '../components/your-card';
   import { updateAvatars } from '../components/avatar';
   import { updateVotingDeck } from '../components/voting-deck';
+  import { openDialog, closeDialog } from '../components/dialog';
+  const dialogDismissible = document.querySelector<HTMLInputElement>('#dialog-demo-dismissible')!;
+  for (const trigger of document.querySelectorAll<HTMLButtonElement>('[data-dialog-demo-open]')) {
+    const dialog = document.getElementById(trigger.dataset.dialogDemoOpen!) as HTMLDialogElement;
+    trigger.addEventListener('click', () => {
+      dialog.dataset.dialogDismissible = String(dialogDismissible.checked);
+      openDialog(dialog);
+    });
+    for (const action of dialog.querySelectorAll('[data-dialog-demo-close]')) action.addEventListener('click', () => closeDialog(dialog));
+  }
+  document.querySelector('[data-dialog-demo-retry]')!.addEventListener('click', () => {
+    const failed = document.querySelector<HTMLDialogElement>('#dialog-failed')!;
+    const connection = document.querySelector<HTMLDialogElement>('#dialog-connection')!;
+    closeDialog(failed);
+    connection.dataset.dialogDismissible = String(dialogDismissible.checked);
+    openDialog(connection, { returnFocus: document.querySelector<HTMLButtonElement>('[data-dialog-demo-open="dialog-failed"]')! });
+  });
   const available = document.querySelector<HTMLInputElement>('#your-card-available')!;
   const selectedValue = document.querySelector<HTMLSelectElement>('#your-card-value')!;
   const examples = ['lg', 'sm'].map(size => document.querySelector<HTMLButtonElement>(`#your-card-live-${size}`)!);

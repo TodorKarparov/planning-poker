@@ -21,7 +21,8 @@
     "./components/*.astro": "./src/components/*.astro",
     "./your-card": "./src/components/your-card.ts",
     "./avatar": "./src/components/avatar.ts",
-    "./voting-deck": "./src/components/voting-deck.ts"
+    "./voting-deck": "./src/components/voting-deck.ts",
+    "./dialog": "./src/components/dialog.ts"
   },
   "files": [
     "tokens/",

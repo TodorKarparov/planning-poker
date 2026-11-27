@@ -45,7 +45,7 @@ Long words can wrap. Slotted actions are constrained to the content width. Direc
 
 The root is a section named by its heading, without automatic `alert`, `status`, live-region, modal, autofocus, or keyboard behavior. Choose heading levels for the surrounding document. Caller-specified `aria-labelledby` overrides the default.
 
-The root gets a unique ID once when rendered if no ID is provided. Heading and description IDs are `${id}-title` and `${id}-description` (description only when supplied). These associations stay stable during native browser updates; supply an explicit ID when another element, such as a future Dialog, needs predictable references. Callers may supply `aria-describedby` themselves.
+The root gets a unique ID once when rendered if no ID is provided. Heading and description IDs are `${id}-title` and `${id}-description` (description only when supplied). These associations stay stable during native browser updates; supply an explicit ID when another element, such as Dialog, needs predictable references. Callers may supply `aria-describedby` themselves.
 
 The spinner remains decorative beside the visible description and respects reduced motion. Native links and buttons keep their keyboard interactions and focus outlines. Announcements, modal focus management, retries, reconnect logic, navigation, and error state remain application-owned. Existing application selectors and recovery-dialog behavior are unchanged; integration has not been performed.
 
@@ -58,6 +58,6 @@ The spinner remains decorative beside the visible description and respects reduc
 
 Component tests cover headings, generated IDs, slots, attributes, escaping, and explicit ARIA semantics. Browser tests cover loaded-font geometry, colors, spacing, responsive wrapping, real keyboard focus/activation, native links, hidden behavior, and reduced-motion composition. Visual review compares the connection example with Figma at 545px, plus desktop/mobile screenshots at 1× and 2× display scale. Validation uses Chrome and does not establish full assistive-technology or cross-browser compliance.
 
-## Future Dialog backdrop (documentation only)
+## Dialog composition
 
-The [connection-lost overlay, node 282:24710](https://www.figma.com/design/zDMpG9ZFF1ckkd9AcdBgKr/Planning-Poker-Design-System?node-id=282-24710) has a purple solid fill at **30% opacity** and a **10px background blur**. The fill opacity applies to the backdrop, not the panel or its contents; the blur affects the scene behind it. These are verified Figma specifications reserved for the upcoming Dialog wrapper. No backdrop styles, tokens, or Dialog implementation are added to FeedbackPanel.
+Use the separate [Dialog wrapper](DIALOG.md) for modal presentation. Its approved backdrop is `#9381FF` at **30% opacity** with a **10px background blur**; inspection found a darker purple in the original Figma overlay. Fill opacity applies to the backdrop, not the panel or its contents, and blur affects the scene behind it. FeedbackPanel remains independent and contains no backdrop styles or modal behavior.

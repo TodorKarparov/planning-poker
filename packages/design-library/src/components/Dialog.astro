@@ -1,0 +1,55 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import '../../tokens/index.css';
+
+interface Props extends Omit<HTMLAttributes<'dialog'>, 'open' | 'closedby'> {
+  dismissible?: boolean;
+  /** ID of an element inside the dialog. Defaults to autofocus, then the heading. */
+  initialFocus?: string;
+}
+
+const {
+  id = `pp-dialog-${crypto.randomUUID()}`,
+  dismissible = true, initialFocus,
+  class: className, 'class:list': classList,
+  ...attributes
+} = Astro.props;
+const nativeAttributes = { ...attributes } as HTMLAttributes<'dialog'>;
+// `open` alone creates a non-modal dialog, so opening is always imperative.
+delete nativeAttributes.open;
+---
+
+<dialog {...nativeAttributes} id={id} class:list={['pp-dialog', className, classList]}
+  data-pp-dialog data-dialog-dismissible={String(dismissible)} data-dialog-initial-focus={initialFocus}
+  closedby="closerequest">
+  <slot />
+</dialog>
+
+<style>
+  .pp-dialog {
+    position: fixed;
+    inset: 0;
+    box-sizing: border-box;
+    width: min(545px, calc(100% - var(--spacing-16) * 2));
+    max-width: none;
+    height: fit-content;
+    max-height: calc(100dvh - var(--spacing-16) * 2);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    overflow: auto;
+  }
+  .pp-dialog::backdrop {
+    background: color-mix(in srgb, var(--color-primary-main) 30%, transparent);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+  .pp-dialog[hidden] { display: none; }
+</style>
+
+<script>
+  import { initializeDialog } from './dialog';
+  for (const dialog of document.querySelectorAll<HTMLDialogElement>('dialog[data-pp-dialog]')) initializeDialog(dialog);
+</script>
