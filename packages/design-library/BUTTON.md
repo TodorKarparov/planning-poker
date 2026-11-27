@@ -1,6 +1,6 @@
 # Button
 
-`src/components/Button.astro` renders one native HTML button with no client-side
+`src/components/Button.astro` renders a native HTML button, or a native anchor when `href` is provided, with no client-side
 JavaScript. It imports the existing foundation tokens; it does not import
 showcase styles. The Figma source is [Buttons, node 60:12653](https://www.figma.com/design/zDMpG9ZFF1ckkd9AcdBgKr/Planning-Poker-Design-System?node-id=60-12653).
 
@@ -12,20 +12,31 @@ import Button from 'planning-poker-design-library/components/Button.astro';
 <Button type="submit">Create room</Button>
 <Button variant="secondary" size="sm" disabled>Invite people</Button>
 <Button id="invite" aria-expanded="false" aria-controls="share">Invite people</Button>
+<Button href="/" variant="secondary" size="sm">Go to Homepage</Button>
 ```
 
 ## API
 
 - `variant`: `primary` (default) or `secondary`.
 - `size`: `lg` (default) or `sm`.
-- `type`: native button type; defaults to `button`. Pass `submit` explicitly for form submission.
+- `href`: optional string or URL. When provided (including an empty string), renders a native anchor. Omit it or pass `null`/`undefined` for a button.
+- `type`: native button type; defaults to `button` in button mode. Pass `submit` explicitly for form submission. Link mode has no default type; an explicit anchor MIME type is supported.
 - Default slot: custom label. Keep content non-interactive and provide an accessible name.
 - Native button attributes are forwarded, including `disabled`, `hidden`, `id`,
   `name`, `value`, `form`, `aria-*`, and `data-*`. Caller `class` and `class:list`
   are merged with the component classes. Application scripts can attach native
   DOM listeners; this component does not implement React-style callback props.
 
-There is no state prop, anchor mode, icon API, loading state, or automatic
+Link mode forwards native anchor attributes such as `target`, `rel`, `download`,
+`hreflang`, `referrerpolicy`, IDs, classes, and ARIA/data attributes. It adds no
+button role, `aria-disabled`, click handler, or form participation. Button-only
+form attributes, `disabled`, `aria-disabled`, and `aria-pressed` are excluded
+from anchors even if supplied through untyped spreads. Button type values
+`button`, `submit`, and `reset` are also excluded from anchors. There is no
+disabled-link mode: render a disabled native button or ordinary text when
+navigation is unavailable. The typed API rejects `disabled` in link mode.
+
+There is no state prop, icon API, loading state, or automatic
 responsive size switching. Transient pressed appearance is not a persistent
 `aria-pressed` toggle. Native ARIA attributes may be supplied by the caller.
 
@@ -53,12 +64,15 @@ No changes were made to the foundation spacing scale.
 
 ## Interaction and accessibility
 
-Hover applies only to enabled buttons on hover-capable devices. Enabled
-`:active` overrides hover. Native `disabled` prevents activation and removes
+Hover applies to enabled buttons and native links on hover-capable devices.
+`:active` overrides hover using the same styles for both elements. Native `disabled` prevents activation and removes
 the control from normal keyboard navigation, including when disabled by an
 ancestor fieldset. `:focus-visible` uses an automatic browser outline; no custom
 focus design has been invented. Enter/Space, forms, labels, and native disabled
-behavior are handled by the browser. No transitions or animations are used.
+behavior are handled by the browser. Anchors retain native link activation
+(Enter, mouse navigation, browser context menus and modifier-key behavior);
+Space does not activate a link. Links inside disabled fieldsets remain links.
+No transitions or animations are used.
 
 **Contrast issue — resolve before production integration:** the small primary
 button's Figma colors (#FCFDFD text on #9381FF) have approximately 3.02:1 contrast.
@@ -82,7 +96,10 @@ automated component-rendering tests, separate from the visual showcase.
 Run `npm test --workspace=planning-poker-design-library` from the repository
 root. The tests build an isolated temporary Astro fixture using the actual
 Button component and check default/explicit types, disabled behavior attributes,
-form attributes, accessible attributes, custom classes, and slot labels. The
+form attributes, accessible attributes, custom classes, and slot labels, native anchor rendering, attribute forwarding, and button-only
+attribute filtering. Browser tests exercise both variants and sizes through
+actual hover, pressed and keyboard focus states; they also check native link
+activation and button form submission. The
 fixture is removed after the test run and never becomes a showcase route.
 
 The application's global button rules include filters, opacity and contextual
