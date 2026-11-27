@@ -42,7 +42,11 @@ await updateVotingDeck(deck, {selectedValue: 0, open: false}, options);
 Patches preserve omitted fields. Invalid values reject before DOM changes.
 Use the helper rather than independently changing its data attributes.
 Options: `trigger` synchronizes `aria-expanded` / `aria-controls` and receives
-return focus; `fallbackFocus` supplies a focusable fallback if it is unavailable;
+return focus; `fallbackFocus` supplies a focusable fallback if it is unavailable.
+Effective disabled state is checked with `:disabled`, including inherited
+fieldset disabling and its native first-legend exception. Hidden, inert and
+unavailable targets are skipped; if focusing the trigger fails, the helper tries
+the fallback. Provide an enabled, visible, focusable fallback outside the deck.
 `focusOnOpen` defaults false and optionally focuses the selected/first enabled
 card after opening; `animate: false` immediately settles the requested state.
 The promise resolves false if superseded, true on completion/no new transition.

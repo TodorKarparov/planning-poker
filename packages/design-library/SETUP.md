@@ -1,56 +1,102 @@
-# Local Astro showcase
+# Design-library setup and validation
 
-This folder is a minimal, private Astro project. Astro is pinned to 7.4.12,
-the locked version documented by the Planning Poker application. No UI
-framework, publishing configuration, or component implementations are included.
+This is the completed private Astro UI workspace, with 12 components and native
+browser presentation helpers. The old description of an empty components folder
+is obsolete. See [README.md](README.md) for the current inventory, public exports,
+font requirements, known limitations and links to each component's documentation.
 
-## Start development
+## Install and run
 
-Use Node.js 22.22 or newer (Node 24 LTS recommended), then run these commands
-from this folder:
+Use Node.js 22.22 or newer. Astro is pinned to 7.4.12 for development and declared
+as a `^7.4.0` peer for consumers. From the **repository root**:
 
 ```sh
-npm install
-npm run dev
+npm ci
+npm run dev:design-library
 ```
 
-Open the local URL printed by Astro, normally http://localhost:4321.
-Edits update automatically. Stop the server with Ctrl+C.
+Open Astro's printed local URL (normally http://localhost:4321 when available).
+Changes reload during development; stop with Ctrl+C. Use the root lockfile for
+all workspace installs; there is no separate package lockfile.
 
-## Folder structure
+## Checks and tests
 
-```text
-tokens/                         Existing design tokens, unchanged
-src/components/                 Empty home for reusable .astro components
-src/layouts/ShowcaseLayout.astro Shared HTML shell and global CSS imports
-src/pages/index.astro           Showcase at /
-src/styles/global.css           Showcase base styling
-astro.config.mjs                Static Astro configuration
-tsconfig.json                   Astro's strict TypeScript configuration
-preview.html                    Existing standalone foundation preview
-README.md                       Existing token documentation, unchanged
+From the repository root:
+
+```sh
+npm test --workspace=planning-poker-design-library
+npm run test:browser --workspace=planning-poker-design-library
+npm run check:design-library
+npm run build:design-library
 ```
 
-The layout imports `tokens/index.css` once. Every page using this layout
-inherits the foundation custom properties and typography classes. Font loading
-continues to use the existing Google Fonts import in the tokens; internet
-access is needed to display those fonts.
+The component suite checks rendered Astro markup and component contracts. Browser
+suites build isolated fixtures from the real components and test native interaction,
+focus, layout and animation lifecycle. Their temporary fixtures live in ignored
+`.astro/test-fixtures/` and are cleaned up. Generated metadata and `dist/` are ignored.
 
-When you are ready to create a component, put its `.astro` file in
-`src/components/` and import it into the showcase page. Keep preview-specific
-layout styles on the page and component-specific styles in each component.
-No browser JavaScript is required for this initial setup.
+Install Playwright's Chromium if it is not already available:
 
-The original `preview.html` can still be opened directly from the filesystem.
-It is preserved as a standalone reference, not copied into the Astro build.
+```sh
+npx playwright install chromium
+```
+
+Alternatively, use an installed Google Chrome with the existing test-suite switch
+(the historical environment-variable name applies to all browser suites):
+
+```sh
+VOTINGCARD_BROWSER_CHANNEL=chrome npm run test:browser --workspace=planning-poker-design-library
+```
+
+Browser tests require permission to launch a browser and serve localhost. Internet
+access to Google Fonts is needed for typography checks; a font download failure
+is not evidence of visual fidelity. TextField tests include Chrome light/dark
+forced-colors emulation; cross-browser and assistive-technology review remain
+integration tasks. No automated suite certifies complete accessibility.
 
 ## Build and preview
 
 ```sh
-npm run build
-npm run preview
+npm run build:design-library
+npm run preview --workspace=planning-poker-design-library
 ```
 
-The build generates `dist/`. The preview command serves that built output;
-use `npm run dev` while editing. Generated output, Astro metadata, and installed
-dependencies are ignored by Git.
+Preview serves the local static showcase build in `packages/design-library/dist/`.
+From this package directory, the equivalent scripts are `npm run dev`, `npm test`,
+`npm run test:browser`, `npm run check`, `npm run build`, and `npm run preview`.
+
+## Package structure
+
+```text
+tokens/                         Shared colors, typography, geometry and effects
+src/components/                 12 Astro components, native helpers and artwork assets
+src/layouts/ShowcaseLayout.astro Showcase HTML shell and shared imports
+src/pages/index.astro           Development-only component showcase at /
+src/styles/global.css           Showcase-only global styles
+tests/*.test.mjs                Component rendering/contract tests
+tests/browser/*.test.mjs        Native browser interaction/layout/motion tests
+astro.config.mjs                Static showcase configuration
+tsconfig.json                   Strict Astro TypeScript configuration
+preview.html                    Standalone foundation reference
+README.md                       Inventory, exports, handoff and foundation reference
+AGENTS.md                       Package-scoped development instructions
+```
+
+The showcase layout imports tokens once. Typography imports Google Fonts with
+`display=swap`: Poppins 400/500/600/700, Lobster 400, Alfa Slab One 400 and Alumni
+Sans 500. Both Google Fonts CSS and font-file domains must be reachable; fallback
+fonts do not reproduce the intended metrics. Review self-hosting/CSP separately
+when integrating.
+
+Showcase pages, layouts and styles are development-only; they are not public
+library exports or main-application pages. The private package's file allowlist
+contains only tokens and component sources/assets/helpers (plus npm's automatic
+metadata files). No publishing is configured. See [WORKSPACE.md](WORKSPACE.md)
+for the future dependency/import step; it has not been applied to the application.
+
+## Preserved history
+
+The original sibling standalone library folder remains unchanged. Its
+`preview.html` remains useful as a direct-file foundation reference and is not
+copied into the Astro build. Historical foundation notes in the README describe
+that source; use the commands above for the current monorepo workflow.

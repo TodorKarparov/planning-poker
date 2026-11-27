@@ -105,4 +105,11 @@ Run `npm test --workspace=planning-poker-design-library`,
 `npm run check:design-library`, and `npm run build:design-library` from the root.
 Rendering tests verify labels/IDs, forwarded attributes, hint/error precedence,
 description merging, disabled/read-only markup, and default type. Browser checks
-cover actual typing, focus, disabled behavior, geometry and form participation.
+are committed in `tests/browser/text-field.test.mjs`: label activation, real
+pointer/keyboard focus and error-focus colors/rings, blur, persistent hints and
+application-owned error updates, disabled/inherited-disabled and read-only
+behavior, required/native submission and external form association. They also
+verify geometry/typography and light/dark forced-colors behavior in Chrome. In
+that emulation the system border changes on focus while shadows are suppressed;
+this is not a claim of universal high-contrast or screen-reader compliance. Run
+`npm run test:browser --workspace=planning-poker-design-library` for these tests.

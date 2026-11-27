@@ -132,6 +132,23 @@ for(const size of ['lg','sm']) {
    await assert.rejects(page.evaluate(()=>Reflect.get(window, "requests").at(-1)),/Unsupported deck value/);
   }finally{await page.close();}
  });
+ test(`${size}: a trigger disabled by its fieldset returns deck focus to the enabled fallback`,async()=>{
+  const page=await newPage();try{
+   await request(page,size,{open:true,selectedValue:0},{animate:false});
+   assert.equal(await page.evaluate(()=>document.activeElement.dataset.card),'0');
+   const disabled=await page.locator('#trigger-'+size).evaluate(button=>{
+    const fieldset=document.createElement('fieldset');fieldset.disabled=true;
+    const root=button.closest('[data-your-card]');root.before(fieldset);fieldset.append(root);
+    return {property:button.disabled,effective:button.matches(':disabled')};
+   });
+   assert.deepEqual(disabled,{property:false,effective:true});
+   await request(page,size,{open:false});
+   assert.equal(await page.evaluate(()=>document.activeElement.id),'fallback');
+   await finish(page,size);
+   assert.equal(await page.locator('#deck-'+size).getAttribute('data-deck-selected'),'0');
+   assert.equal(await page.locator('#deck-'+size+' [data-deck-group]').isVisible(),false);
+  }finally{await page.close();}
+ });
  test(`${size}: reduced motion is immediate initially and when toggled during a deal`,async()=>{
   const page=await newPage({reducedMotion:'reduce'});try{
    await request(page,size,{open:true,selectedValue:0});assert.equal(await page.locator('#deck-'+size).evaluate(n=>n.getAnimations({subtree:true}).length),0);assert.equal(await page.evaluate(()=>document.activeElement.dataset.card),'0');

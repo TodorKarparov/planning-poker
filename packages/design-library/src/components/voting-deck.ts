@@ -31,9 +31,14 @@ const runtimes = new WeakMap<HTMLElement, Runtime>();
 
 function returnFocus(element: HTMLElement, options: VotingDeckUpdateOptions) {
   if (!element.contains(document.activeElement)) return;
-  const target = [options.trigger, options.fallbackFocus].find(node => node?.isConnected &&
-    !node.closest('[hidden], [inert]') && !(node instanceof HTMLButtonElement && node.disabled) && node.getClientRects().length);
-  target?.focus({ preventScroll: true });
+  for (const target of [options.trigger, options.fallbackFocus]) {
+    // :disabled includes inherited fieldset disabling and its native legend exception.
+    if (!target?.isConnected || target.matches(':disabled') ||
+      target.closest('[hidden], [inert], dialog:not([open])') || !target.getClientRects().length ||
+      getComputedStyle(target).visibility === 'hidden') continue;
+    target.focus({ preventScroll: true });
+    if (target.ownerDocument.activeElement === target) return;
+  }
 }
 function focusCard(element: HTMLElement) {
   const button = element.querySelector<HTMLButtonElement>('button[aria-pressed="true"]:not(:disabled)') ?? element.querySelector<HTMLButtonElement>('button:not(:disabled)');

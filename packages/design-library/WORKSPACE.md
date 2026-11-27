@@ -1,10 +1,11 @@
 # Design library workspace
 
 This package was copied from the standalone `planning-poker-design-library`
-folder. The original folder is unchanged. `README.md`, `SETUP.md`, `preview.html`,
-all tokens, and all Astro showcase sources are preserved from that project.
-`SETUP.md` describes the original standalone setup; use the workspace commands
-below when working in this repository.
+folder. The original folder is unchanged. The foundation preview was preserved;
+this workspace has since gained the completed component library.
+[README.md](README.md) is the current inventory/export/handoff reference, and
+[SETUP.md](SETUP.md) describes the current monorepo setup and validation workflow.
+Historical standalone-only setup instructions are superseded by those guides.
 
 ## Development and validation
 
@@ -12,6 +13,8 @@ From the repository root, run `npm ci` once, then:
 
 ```sh
 npm run dev:design-library
+npm test --workspace=planning-poker-design-library
+npm run test:browser --workspace=planning-poker-design-library
 npm run check:design-library
 npm run build:design-library
 ```
@@ -29,7 +32,7 @@ Dependencies, Astro metadata, build output, and logs are ignored by Git.
 ## Reusable package surface
 
 The package name remains `planning-poker-design-library`. Explicit exports expose
-only tokens and future Astro components. A file allowlist limits package assets
+tokens, the 12 Astro components, and four native presentation-helper modules. A file allowlist limits package assets
 to `tokens/` and `src/components/`; showcase pages, layouts, styles, and built
 output are excluded. The package remains private, with no registry publishing
 configured. Astro is a peer dependency and a development dependency for the
@@ -47,8 +50,8 @@ import 'planning-poker-design-library/tokens';
 ---
 ```
 
-Future components can live in `src/components/` and be imported using
-`planning-poker-design-library/components/ComponentName.astro`. The first component,
+Components live in `src/components/` and are imported using
+`planning-poker-design-library/components/ComponentName.astro`. The original component,
 `Button.astro`, is documented in [BUTTON.md](BUTTON.md).
 The application has no library dependency or imports yet.
 

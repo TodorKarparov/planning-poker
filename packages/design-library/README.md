@@ -1,4 +1,133 @@
-# Planning Poker Design Tokens
+# Planning Poker design library
+
+A private Astro UI workspace containing 12 reusable components, shared tokens,
+and optional native browser presentation helpers. The application continues to
+own room state, validation, networking, voting, and navigation. Application
+integration has not started; adding this workspace does not change its UI.
+
+## Start here
+
+From the repository root, use Node.js 22.22 or newer, then:
+
+```sh
+npm ci
+npm run dev:design-library
+```
+
+Open the URL printed by Astro to review the component showcase. See
+[SETUP.md](SETUP.md) for browser installation, all validation commands, and the
+package structure; [WORKSPACE.md](WORKSPACE.md) covers workspace integration.
+Follow [AGENTS.md](AGENTS.md) when developing components.
+
+## Component inventory
+
+| Component | Purpose and documentation |
+| --- | --- |
+| Button | [Native button or navigation anchor; primary/secondary, lg/sm](BUTTON.md) |
+| TextField | [Labelled native input, hints and errors](TEXTFIELD.md) |
+| CardArtwork | [Decorative dynamic numeric SVG artwork](CARD_ARTWORK.md) |
+| VotingCard | [Native selectable card button](VOTING_CARD.md) |
+| YourCard | [Deck trigger with fixed-position artwork and header transition](YOUR_CARD.md) |
+| VotingDeck | [Card row with original prototype opening/closing motion](VOTING_DECK.md) |
+| Avatar | [Participant states, host crown, vote and reveal motion](AVATAR.md) |
+| InformationPill | [Non-interactive Small status indicator](INFORMATION_PILL.md) |
+| InlineAlert | [Form feedback with title and optional description](INLINE_ALERT.md) |
+| LoadingSpinner | [Decorative or independently labelled loading indicator](LOADING_SPINNER.md) |
+| FeedbackPanel | [Title, description, indicator and actions composition](FEEDBACK_PANEL.md) |
+| Dialog | [Native modal wrapper, dismissal and focus management](DIALOG.md) |
+
+## Public exports
+
+There is no package-root barrel. Use the explicit public paths:
+
+```astro
+---
+import 'planning-poker-design-library/tokens';
+import Button from 'planning-poker-design-library/components/Button.astro';
+---
+<Button>Choose a card</Button>
+```
+
+| Export | Surface |
+| --- | --- |
+| `planning-poker-design-library/tokens` | Complete token stylesheet |
+| `planning-poker-design-library/tokens/*.css` | Individual token stylesheets |
+| `planning-poker-design-library/components/*.astro` | The 12 components listed above |
+| `planning-poker-design-library/your-card` | YourCard presentation helper and types |
+| `planning-poker-design-library/avatar` | Avatar presentation helpers and types |
+| `planning-poker-design-library/voting-deck` | VotingDeck presentation helper and types |
+| `planning-poker-design-library/dialog` | Native dialog lifecycle helpers |
+
+The package is private and targets Astro `^7.4.0`; its showcase uses locked Astro
+7.4.12. The package file allowlist includes tokens, component sources and their
+assets/helpers. Showcase pages, layouts, styles, tests and build output are not
+part of the reusable exports or the application's routes. Component documentation
+lives in this repository; use the links above during handoff.
+
+## Native browser presentation updates
+
+Astro props establish initial HTML; they are not reactive browser state. Import
+helpers from a processed browser script and retain the existing DOM elements:
+
+- `updateYourCard(button, patch)` updates availability, value and accessible
+  presentation without replacing the button or moving its card. Zero is valid.
+- `updateAvatar(element, patch, options)` and `updateAvatars(updates, options)`
+  apply participant presentation. Use `motion: 'none'` for initial/reconnect
+  snapshots. Request `vote` or `reveal` with an application-owned `eventKey` only
+  for genuine events; batch a reveal to share its start time. These helpers do
+  not infer events from repeated WebSocket snapshots.
+- `updateVotingDeck(element, patch, options)` updates visibility, selection and
+  disabling with cancellation-safe motion. Supply `trigger`, an available
+  `fallbackFocus`, and optionally `focusOnOpen`. Await its boolean completion
+  result when appropriate; `false` means a newer request superseded it.
+  `animate: false` settles immediately. The root is a div containing a fieldset:
+  setting a root `.disabled` property is not a substitute for the helper.
+- `initializeDialog`, `openDialog` and `closeDialog` use the native modal top
+  layer. Configure dismissal/initial focus through documented component props;
+  supply a stable return-focus element when opening if needed. Intentional
+  application actions may close a non-dismissible recovery dialog.
+
+See the individual documents for complete signatures and DOM contracts. The
+application attaches event listeners and controls voting, deck toggles, selected
+values, validation and recovery. Helpers preserve reduced-motion behavior.
+
+## Integration considerations and known limitations
+
+- Add the workspace dependency only during the application integration task.
+  Import tokens once in the application's shared layout. Review existing global
+  input/button/dialog rules, focus outlines, filters and specificity against scoped
+  component styles before replacing markup.
+- Preserve required IDs, `data-*` hooks and form attributes. Existing scripts that
+  replace child HTML, swap card images or expect a particular element type must
+  be adapted to the documented helpers rather than bypassing their state.
+  Do not rebuild controls on every snapshot; that can discard focus and motion.
+- Button defaults to `type="button"`; opt into submit explicitly. Use `href` for
+  navigation. TextField forwards native input attributes; its application-owned
+  validation updates must keep `aria-invalid` and the persistent message together.
+  Its message already has a polite live region: avoid duplicate announcements.
+  Other feedback/loading announcements remain the application's responsibility.
+- Keep approved component sizes during integration; existing application mobile
+  styles may assume different dimensions. Review responsive room layouts rather
+  than inventing unsupported size variants.
+- Known contrast concerns remain unresolved: Small primary Button text is about
+  3.02:1; TextField borders/focus and card values also need design review. Consult
+  each component's accessibility notes before production. Automated browser checks
+  do not establish complete accessibility or screen-reader compatibility.
+- The current-user Avatar's purple voting border has intentionally low visibility
+  against its purple fill. No separation ring or darker border is approved; the
+  fill identifies the current user, with no visible “(you)” suffix. The accessible
+  description preserves identity. Names reserve two caption lines.
+- CardArtwork documents source-versus-derived numbered YourCard geometry and the
+  stable Small 120 × 170px footprint. Preserve these decisions when integrating.
+  FeedbackPanel titles use the approved `--color-text-primary` (#201A40), even
+  where older Figma screens differ. Dialog's approved backdrop is #9381FF at 30%
+  opacity with 10px blur. Other documented source discrepancies remain explicit.
+- Typography depends on Google Fonts: Poppins 400/500/600/700, Lobster 400,
+  Alfa Slab One 400 and **Alumni Sans 500** for card corners. CSP, offline use and
+  self-hosting need integration review. Fallback fonts change artwork metrics;
+  wait for fonts before visual comparisons. See the foundation reference below.
+
+## Foundation reference
 
 Reusable CSS custom properties for the Planning Poker application live in `tokens/`.
 `colors.css` defines all 17 colors from the Figma reference, grouped into Primary,
@@ -46,9 +175,9 @@ only one category is needed. Existing color and spacing values are unchanged.
 | `colors.css` | `--color-*` | Primary, background, text, border, and error colors |
 | `spacing.css` | `--spacing-*` | Existing spacing scale, from 0px to 128px |
 | `radii.css` | `--radius-*` | Border radii, preserving Figma names |
-| `shadows.css` | `--shadow-*` | Six Figma effect styles for `box-shadow` |
-| `gradients.css` | `--gradient-primary-button-hover` | Complete layered hover background |
-| `typography.css` | `--font-family-*`, `--text-*` | Font loading, 15 text styles, and `.text-*` classes |
+| `shadows.css` | `--shadow-*` | Six foundation shadows, two pressed inset shadows and InlineAlert shadow |
+| `gradients.css` | `--gradient-*` | Button hover and spinner gradients |
+| `typography.css` | `--font-family-*`, `--text-*` | Four font families, 15 text utility styles, and card-corner tokens |
 
 ## Border radii
 
@@ -65,7 +194,7 @@ only one category is needed. Existing color and spacing values are unchanged.
 
 ## Shadows
 
-All six exact effect definitions were retrieved through Figma MCP from the
+The six original foundation effect definitions were retrieved through Figma MCP from the
 [Effects frame](https://www.figma.com/design/zDMpG9ZFF1ckkd9AcdBgKr/Planning-Poker-Design-System?node-id=190-10074).
 Each is a single visible drop shadow with normal blending. Dimensions below are
 in pixels; opacity is the shadow color's alpha (shown rounded for readability).
@@ -88,7 +217,11 @@ and disables it for button hover and both focus styles. CSS `box-shadow` has
 no equivalent switch: outer shadows are clipped inside the border box. Use
 these tokens on opaque surfaces to match the documented samples.
 
-## Gradient
+The foundation shadows are supplemented by `--shadow-button-primary-pressed`,
+`--shadow-button-secondary-pressed` and `--shadow-inline-alert`. Their verified
+specifications are documented in [Button](BUTTON.md) and [InlineAlert](INLINE_ALERT.md).
+
+## Gradients
 
 `--gradient-primary-button-hover` represents the Figma paint style `primary-button-hover`:
 a linear gradient from white at stop 0 to purple (approximately `#9381FF`)
@@ -119,18 +252,20 @@ that would also fade its content and base fill.
 }
 ```
 
-No Figma shadow or gradient values are missing, and no placeholders are used.
+`--gradient-spinner` is the opaque white-to-purple conic gradient used by
+[LoadingSpinner](LOADING_SPINNER.md). Its approved production motion starts at
+Phase 4 and loops through 2 → 3 → 4 in approximately 903ms.
 
 
 ## Typography
 
-All 15 styles were retrieved from their linked Figma text styles in the
+The original 15 utility styles were retrieved from their linked Figma text styles in the
 [Typography frame](https://www.figma.com/design/zDMpG9ZFF1ckkd9AcdBgKr/Planning-Poker-Design-System?node-id=238-14913).
 Figma names map to lowercase CSS names by replacing slashes and spaces with
 hyphens: `Body/XS SemiBold` becomes `.text-body-xs-semibold` and the token
 prefix `--text-body-xs-semibold-`.
 
-Each style exposes `font-family`, `font-size`, `font-weight`, `line-height`,
+Each original utility style exposes `font-family`, `font-size`, `font-weight`, `line-height`,
 `letter-spacing`, and `text-transform` custom properties under its prefix.
 The matching class applies all six properties and normal font style.
 Classes set typography only; they do not set colors, margins, or layout.
@@ -153,7 +288,7 @@ Classes set typography only; they do not set colors, margins, or layout.
 | Button/LG | `.text-button-lg` | Poppins | 24px | 500 | normal | 0.03em |
 | Button/SM | `.text-button-sm` | Poppins | 16px | 500 | 24px | 0.03em |
 
-Figma `AUTO` line height is represented as CSS `normal` in nine styles. Figma
+Among these original 15 styles, Figma `AUTO` line height is represented as CSS `normal` in nine styles. Figma
 provides no fixed numeric line height for those styles; browser font metrics
 control their rendered height, which can differ from Figma. The six explicit
 pixel line heights are preserved exactly. No numeric line heights were guessed.
@@ -187,16 +322,21 @@ You can also apply the individual custom properties in your own stylesheet:
 }
 ```
 
+Card corners additionally use `--text-card-corner-lg-*` and
+`--text-card-corner-sm-*` tokens: Alumni Sans Medium (500), respectively 24px/24px
+and 20px/20px. These are tokens used by CardArtwork, not additional `.text-*`
+utility classes; the original typography styles remain unchanged.
+
 ### Font loading
 
 `typography.css` imports Poppins (400, 500, 600, 700), Lobster (400), and
-Alfa Slab One (400) using the
+Alfa Slab One (400), plus Alumni Sans (500), using the
 [Google Fonts CSS API](https://developers.google.com/fonts/docs/css2), with
 `display=swap`. No framework, build tool, or separate font installation is
 required. Import the token stylesheet before other CSS rules.
 
-The font-family tokens are `--font-family-poppins`, `--font-family-lobster`, and
-`--font-family-alfa-slab-one`, each with a generic fallback. Font loading requires
+The font-family tokens are `--font-family-poppins`, `--font-family-lobster`,
+`--font-family-alfa-slab-one`, and `--font-family-alumni-sans`, each with a generic fallback. Font loading requires
 network access to `fonts.googleapis.com` and `fonts.gstatic.com`; fallback fonts
 appear while loading or if the request fails. For offline or self-hosted use,
 replace the Google Fonts import with local `@font-face` declarations for the
@@ -228,8 +368,9 @@ Font loading requires network access; fallback fonts do not faithfully represent
 the typography. Nine Figma AUTO line heights remain browser-dependent `normal`.
 CSS outer shadows do not reproduce Figma's `showShadowBehindNode` switch.
 
-Source validation confirmed unique custom property names, resolved references,
-complete imports, all sample counts, and unchanged protected token files and
-shadow dimensions. No browser connection was available during this review,
-so visual rendering and font downloads still need a browser check. Open the
-preview at desktop and mobile widths and review its status panel.
+Historical foundation validation checked token references, imports and samples
+before components existed; its original lack of browser validation is not the
+current package test status. The maintained component and browser suites now
+exercise actual controls and presentation updates. Use [SETUP.md](SETUP.md) to
+run them; review the foundation preview separately at desktop/mobile widths.
+Neither automated suite replaces Figma visual comparison or assistive-technology testing.
