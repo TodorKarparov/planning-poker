@@ -73,3 +73,6 @@ The form-level `InlineAlert.astro` component is documented in
 
 The presentational `LoadingSpinner.astro` component is documented in
 [LOADING_SPINNER.md](LOADING_SPINNER.md).
+
+The composable `FeedbackPanel.astro` component is documented in
+[FEEDBACK_PANEL.md](FEEDBACK_PANEL.md).

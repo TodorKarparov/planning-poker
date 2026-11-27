@@ -10,6 +10,7 @@ import InformationPill from '../components/InformationPill.astro';
 import VotingDeck from '../components/VotingDeck.astro';
 import InlineAlert from '../components/InlineAlert.astro';
 import LoadingSpinner from '../components/LoadingSpinner.astro';
+import FeedbackPanel from '../components/FeedbackPanel.astro';
 import { numericValues } from '../components/card-artwork/geometry';
 
 const variants = ['primary', 'secondary'] as const;
@@ -500,6 +501,53 @@ const textFieldExamples = [
         Reduced-motion preferences show the static complete ring.</p>
     </section>
 
+    <section aria-labelledby="feedback-panel-heading">
+      <h2 id="feedback-panel-heading" class="text-heading-lg">FeedbackPanel</h2>
+      <p>Shared presentation for feedback pages and dialog content. Navigation actions use Button’s native anchor rendering.</p>
+      <div class="feedback-panel-examples">
+        <div class="feedback-panel-example">
+          <h3 class="text-heading-md">Room ended</h3>
+          <div class="feedback-panel-stage">
+            <FeedbackPanel title="This room has ended" headingLevel={4}>
+              The room you’re trying to join no longer exists.
+              <Fragment slot="actions"><Button href="#feedback-panel-heading" size="sm" variant="secondary">Go to Homepage</Button><Button href="#feedback-panel-heading" size="sm">Join another room</Button></Fragment>
+            </FeedbackPanel>
+          </div>
+        </div>
+        <div class="feedback-panel-example">
+          <h3 class="text-heading-md">Room creation failed</h3>
+          <div class="feedback-panel-stage">
+            <FeedbackPanel title="Room creation failed" headingLevel={4}>
+              We couldn’t create your room. Please try again.
+              <Button slot="actions" size="sm">Retry</Button>
+            </FeedbackPanel>
+          </div>
+        </div>
+        <div class="feedback-panel-example">
+          <h3 class="text-heading-md">Connection lost</h3>
+          <div class="feedback-panel-stage">
+            <FeedbackPanel title="Connection lost" headingLevel={4}>
+              Trying to reconnect.<br />Please, wait...
+              <LoadingSpinner slot="indicator" />
+              <Button slot="actions" size="sm" variant="secondary">Leave Room</Button>
+            </FeedbackPanel>
+          </div>
+        </div>
+        <div class="feedback-panel-example">
+          <h3 class="text-heading-md">Without actions</h3>
+          <div class="feedback-panel-stage">
+            <FeedbackPanel title="Setting up the table" headingLevel={4}>
+              Your room will be ready shortly.
+              <LoadingSpinner slot="indicator" />
+            </FeedbackPanel>
+          </div>
+        </div>
+      </div>
+      <p class="text-body-sm">Preview actions do not create, leave, or join rooms. Loading state and
+        announcements remain application-owned. Small primary Button text contrast is still an unresolved
+        design issue; its approved colors are preserved.</p>
+    </section>
+
     <footer class="text-body-sm">
       <p>Development showcase only. Foundation tokens and the standalone preview.html remain available.</p>
     </footer>
@@ -507,6 +555,9 @@ const textFieldExamples = [
 </ShowcaseLayout>
 
 <style>
+  .feedback-panel-examples { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 577px), 1fr)); gap: var(--spacing-32); }
+  .feedback-panel-example { display: grid; align-content: start; gap: var(--spacing-16); min-width: 0; }
+  .feedback-panel-stage { display: flex; justify-content: center; padding: var(--spacing-16); min-width: 0; background: var(--color-primary-subtle); border-radius: var(--radius-lg); }
   main { width: min(100%, 72rem); margin-inline: auto; padding: var(--spacing-48) var(--spacing-24); }
   header { display: grid; gap: var(--spacing-12); margin-bottom: var(--spacing-32); }
   h1, h2, h3, h4, p { margin: 0; }
