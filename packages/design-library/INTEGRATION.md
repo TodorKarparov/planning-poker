@@ -1,8 +1,8 @@
 # Planning Poker design-library integration handoff
 
-This guide is for the developer integrating the completed library. **Integration
-has not been performed.** The application has no library dependency or imports
-yet. The instructions and examples below describe future application changes;
+The application now consumes the library through its public exports. See the
+root README for implementation choices, validation and visual-review limits.
+This guide records the integration contracts and original acceptance criteria;
 they do not authorize redesigning components or moving business logic into them.
 
 Figma and documented approvals define appearance. Application code defines room

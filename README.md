@@ -25,9 +25,11 @@ npm test
 npm run check
 npm run build
 npm run test:local
+npx playwright install chromium  # once, for browser checks
+npm run test:browser
 ```
 
-`npm test` uses Node's test runner with no test framework. Its fourteen checks cover snapshot privacy, guest/nonmember authorization, waiting/start transitions, phase/card/shape validation, stale rounds, room settings, result calculations, specific invite errors, inline name validation, HTTP failure recovery messages and expiry-marker cleanup. Expiry checks execute the actual object handlers with in-memory storage and a controlled clock. `npm run test:local` uses two separate cookie jars against real HTTP and WebSocket endpoints. It prints actual snapshots and checks private values are absent, guest start/reveal/next are rejected, reconnection restores the same seat, team, round start time and vote, vote changes work, reveal exposes values, next clears votes, stale votes fail, and invalid invites and cross-origin requests fail. `ws` is used only by this Node integration check, never shipped to browsers.
+`npm test` uses Node's test runner with no test framework. Its fifteen checks cover snapshot privacy, guest/nonmember authorization, waiting/start transitions, phase/card/shape validation, stale rounds, room settings, result calculations, specific invite errors, inline name validation, HTTP failure recovery messages and expiry-marker cleanup. Expiry checks execute the actual object handlers with in-memory storage and a controlled clock. `npm run test:local` uses two separate cookie jars against real HTTP and WebSocket endpoints. It prints actual snapshots and checks private values are absent, guest start/reveal/next are rejected, reconnection restores the same seat, team, round start time and vote, vote changes work, reveal exposes values, next clears votes, stale votes fail, and invalid invites and cross-origin requests fail. `ws` is used only by this Node integration check, never shipped to browsers.
 
 Manual browser checks: tab through name entry, cards, reveal and invite controls; vote using Space/Enter; refresh with a saved vote; disconnect the network and confirm controls disable/reconnection feedback appears. The selected card changes only when a server snapshot confirms it. A five-second missing acknowledgement triggers reconnection to recover authoritative state. A modal dims the room during recovery and prevents sending votes. After three automatic retries it offers Try again or Leave room. HTTP requests time out after ten seconds; sockets that never send their initial snapshot time out after eight. No commands are queued for later rounds. Leaving returns to the homepage and preserves the seat for a later visit.
 
@@ -57,21 +59,21 @@ Rooms support eight participants, matching the reference's table, and at most 64
 
 ## Screens and round behavior
 
-The entry page contains the welcome screen, Create room form and Join existing room form. Player/team names are prefilled and editable. Team name is optional; an omitted, empty or whitespace-only value uses Sprint Wizards. Player names remain required. A pasted invite must point to this origin's room page. Guests see the team name before joining; returning members recover their seat directly.
+The entry page contains the welcome screen, Create room form and Join existing room form. Each new create/join form gets a random adjective-and-animal name generated in the browser, and the name stays editable. Failed submissions preserve edits; returning members keep their saved room name. Suggestions can repeat. Team names remain prefilled and editable. Team name is optional; an omitted, empty or whitespace-only value uses Sprint Wizards. Player names remain required. A pasted invite must point to this origin's room page. Guests see the team name before joining; returning members recover their seat directly.
 
-New rooms begin in a waiting phase. The host sees Invite your team when alone; Start voting appears after at least one guest joins. The server rejects starting with fewer than two participants; guests see Waiting for voting to start. Starting opens the card picker for everyone. Reveal cards is disabled until at least one participant has voted, and the server rejects empty reveals in every round. Choosing a card closes the picker; clicking Your card opens it again. Selection changes are confirmed by server snapshots. Eight table seats, the host crown, voted status and invitation popover follow the Figma layouts, with a wrapping layout on small screens.
+New rooms begin in a waiting phase. The host sees Invite your team when alone; Start voting appears after at least one guest joins. The server rejects starting with fewer than two participants; guests see Waiting for voting to start. Starting opens the card picker for everyone. Reveal cards is disabled until at least one participant has voted, and the server rejects empty reveals in every round. Choosing a card closes the picker; clicking Your card opens it again. Selection changes are confirmed by server snapshots. Eight table seats, the host crown, voted status and invitation popover follow the Figma layouts, using the library’s Large/Small variants and a horizontally scrollable deck on narrower tablets.
 
 The five-minute countdown is based on the server's persisted round start time. It survives refresh/reconnect and requires no server-side ticking, preserving WebSocket hibernation. At zero, it displays a time-up message; voting remains open until the host manually reveals. Vote again immediately opens a new round and resets the countdown and cards. Older rooms keep their votes and seats; their unknown start time is shown without a timer until their next round.
 
 Revealed unanimous votes show a consensus message and a short CSS confetti animation (disabled for reduced-motion preferences). Mixed votes show their average and percentage distribution. Percentages use submitted votes; participants who did not vote remain visible and do not contribute to the average. A no-vote round has its own message. Results never inspect private server state: they use only revealed snapshots.
 
-The default deck is `0, 1, 2, 3, 5, 8, 13, 21, 34`. The 19 supplied Figma exports in `public/assets/` are used for card faces, home decorations, team/invite/host/consensus icons and recovery states. The unselected-card export contains labels, so its displayed image is clipped to the card while HTML provides the current accessible labels. **Memes remains disabled by the owner's choice**, with its exported preview shown. The spinner uses CSS rotation; consensus uses CSS confetti and respects reduced motion.
+The default deck is `0, 1, 2, 3, 5, 8, 13, 21, 34`. The application imports all UI components and tokens through the `planning-poker-design-library` workspace’s public exports. Cards, avatars, deck motion, dialogs and loading artwork use the library’s presentation helpers; room state and networking remain application-owned. Existing home decorations, team/invite/consensus icons and the disabled Memes preview remain application assets.
 
-Poppins, Lobster and Alfa Slab One currently load from Google Fonts with `display=swap`, as approved by the owner. A TODO in `Layout.astro` calls for downloading licensed WOFF2 files and switching to local hosting. Fonts fall back gracefully if the external requests fail. Primary buttons use white text on a darker purple for contrast.
+Poppins, Lobster, Alfa Slab One and Alumni Sans load once through the library’s Google Fonts stylesheet. Self-hosting remains a deployment follow-up. Approved library colors are preserved, including its documented contrast concerns; this migration does not establish accessibility compliance.
 
 Forms use inline required/length errors instead of browser tooltips. Invite errors distinguish empty, non-link, foreign-site and malformed input. Request failures preserve entered values and offer readable retry guidance. Missing rooms offer Join another room, which opens the invite form directly. For seven days after expiry, fresh visits receive HTTP 410 and a Room expired screen. Unknown rooms, rooms whose markers have been deleted, and rooms deleted before markers were implemented receive HTTP 404 with the combined invalid-or-expired message. Live expiry socket closes also identify an expired room.
 
-Keyboard activation moves focus from Start/Vote again to the first card, and from Reveal to the results heading. Reopening the picker focuses the selected card. On phones, the table and card controls appear before the participant list so every voting option is immediately reachable. Long participant names are visually truncated with full accessible text and hover titles.
+Keyboard activation moves focus from Start/Vote again to the first card, and from Reveal to the results heading. Reopening the picker focuses the selected card. The app selects Large components at 1400×900 and above and Small components for shorter or narrower windows; phone layouts are outside this integration’s scope. Long participant names are visually truncated with full accessible text and hover titles.
 
 Manual acceptance: create a named team, paste its invite through Join room, join as a guest, try voting before Start, start as host, choose/change a card, refresh, reveal differing votes, vote again with matching votes, and check consensus. Check keyboard navigation, invite copy/Escape, a narrow viewport, and offline/reconnect feedback. At five minutes the timer stops without automatically revealing.
 
@@ -99,31 +101,15 @@ The compatibility date is `2026-07-15`, supported by the runtime bundled with th
 
 ## Verification status in this workspace
 
-Astro **7.4.12** is installed and locked. The current report fixes pass:
+Component-library integration is validated with the application type check, build, 15 unit tests and the live HTTP/WebSocket suite. Library validation includes its check/build, 41 component tests, 83 browser tests and three packed-consumer tests.
 
-```sh
-npm test
-ASTRO_TELEMETRY_DISABLED=1 npm run check
-ASTRO_TELEMETRY_DISABLED=1 npm run build
-```
+`npm run test:browser` uses Chromium and two independent browser contexts against local Wrangler. It covers create/join validation, all nine votes, fixed YourCard geometry, repeated snapshots, reveal/next round, keyboard selection, offline recovery, modal dismissal blocking, focus restoration, saved-vote reload, full-room handling and desktop/tablet layout. Screenshots are saved to `/tmp/planning-poker-visual` (override with `POKER_SCREENSHOTS`); the server defaults to `http://127.0.0.1:8787` (override with `POKER_URL`).
 
-All fourteen tests pass; type checks have zero errors/warnings; both static pages build. The room module plus imported shared chunks total **10,667 raw JavaScript bytes**, or **4,315 bytes summed gzip**, counting each file once. This excludes CSS, fonts and images. No framework size comparison is claimed.
+The 1440×900 home, forms, waiting, voting and mixed-results screens were visually compared with the supplied [Figma final screens](https://www.figma.com/design/JLW4uqSbLbFO0cnAhHLN2S/Planning-Poker-File?node-id=136-73015). Approved library differences remain: 110/90px caption widths, current-user styling, fixed YourCard header space, and the deck’s 10px gaps. Memes stays disabled and team naming remains optional. Runtime voting permissions and copy use actual room state.
 
-The Worker dry run also passed without deployment:
+Responsive screenshots cover 1280×720, 1366×768, 1180×820, 1024×768 and 1440×800. The hand clips the deck’s offscreen animation runway at the viewport edge, so opening and closing cannot add vertical scrolling. Card geometry, animation timing and horizontal tablet scrolling remain unchanged. Large components require at least 1400×900; shorter or narrower windows use Small. Below 720px height, scrolling remains available to keep controls reachable. These breakpoints are application integration choices, not Figma tokens. The separate design-system file’s Small reference was inaccessible; Small geometry is checked against the installed library, not claimed as a direct Figma comparison.
 
-```sh
-WRANGLER_SEND_METRICS=false WRANGLER_LOG_PATH=/tmp/poker-wrangler-check.log npx wrangler deploy --dry-run --outdir /tmp/poker-worker-check
-```
-
-The external desktop validation report confirmed all nine tests from the previous revision and the live HTTP/WebSocket suite, including solo-start and empty-reveal rejection, optional team naming, private votes, host authorization and reconnect recovery. The agent's latest `npm run test:local` attempt remains blocked by sandbox localhost `EPERM`. The new expiry handling is covered by automated handler tests, but has not been exercised against real Wrangler alarms.
-
-The agent visually exercised this revision in Safari using normal and private windows: create and join, two independent seats, changed votes, mixed results (8 and 5 → 6.5), next round and refresh restoring the saved 8. Reopening the picker and pressing Enter kept 8 selected; keyboard Reveal moved focus to the results heading. Required-name and empty/non-link invite errors and the missing-room → Join another room path were checked. The Google fonts and exported artwork rendered. At 1440 × 900 the complete results card and saved-vote label fit; all nine voting cards fit without scrolling at 320 × 568 and 390 × 844. Participants may require scrolling on the shortest phone viewport. Final small changes to error-alert styling and accessible labels were build/type checked after that visual pass.
-
-The latest Safari pass at 1280 × 720 confirmed the full expanded deck, selected card and acceptance message fit without scrolling, as does the results screen. A height-specific desktop rule reduces avatars, card sizes and spacing while preserving the wider desktop and phone layouts. Reconnect now explicitly focuses the restored room heading after closing its dialog, instead of attempting to restore a previously disabled control or the document body.
-
-The recovery dialog's forced-outage/manual-retry flow still needs a browser retest: available native Safari controls did not provide a usable tab-scoped outage simulation. HTTP failure copy is covered by automated checks. Exact animation timing, physical phones, screen-reader speech, forced Durable Object hibernation and real alarm delivery remain unverified. The elapsed countdown was observed at 0:00 with manual reveal still available; precise five-minute timing was not measured. Exact Figma pixel fidelity is not claimed.
-
-A local Git repository exists on `main`. The intended remote is [TodorKarparov/planning-poker](https://github.com/TodorKarparov/planning-poker). Publishing remains pending: this workspace blocks local Git writes, and the GitHub connector write was cancelled. Nothing was deployed to Cloudflare by the agent.
+No deployment, physical-device testing, screen-reader speech verification, forced Durable Object hibernation or real alarm testing was performed for this migration. Existing library contrast concerns and external font delivery remain production review items.
 
 ## Design library workspace
 
@@ -140,4 +126,4 @@ npm run build:design-library  # validates the showcase in its own dist directory
 The showcase is for local development only; it has no application routes and is
 not included in the application's build or Wrangler deployment. Application
 commands above continue to operate on the root application only. The application
-does not yet depend on or import the library.
+depends on and imports the library through its public component and helper exports.
