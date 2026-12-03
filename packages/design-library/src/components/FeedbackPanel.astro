@@ -1,0 +1,57 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import '../../tokens/index.css';
+
+interface Props extends Omit<HTMLAttributes<'section'>, 'title'> {
+  title: string;
+  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
+}
+
+const {
+  title, headingLevel = 2,
+  id = `pp-feedback-panel-${crypto.randomUUID()}`,
+  class: className, 'class:list': classList,
+  'aria-labelledby': labelledBy = `${id}-title`,
+  ...attributes
+} = Astro.props;
+const Heading = `h${headingLevel}` as 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
+---
+
+<section {...attributes} id={id} class:list={['pp-feedback-panel', className, classList]} aria-labelledby={labelledBy}>
+  <div class="pp-feedback-panel__content">
+    <Heading id={`${id}-title`} class="pp-feedback-panel__title text-heading-md">{title}</Heading>
+    {Astro.slots.has('default') && <div id={`${id}-description`} class="pp-feedback-panel__description text-body-md"><slot /></div>}
+  </div>
+  {Astro.slots.has('indicator') && <div class="pp-feedback-panel__indicator"><slot name="indicator" /></div>}
+  {Astro.slots.has('actions') && <div class="pp-feedback-panel__actions"><slot name="actions" /></div>}
+</section>
+
+<style>
+  .pp-feedback-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-32);
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 545px;
+    min-width: 0;
+    padding: var(--spacing-24) var(--spacing-48);
+    border-radius: var(--radius-lg);
+    background: var(--color-background-main);
+    text-align: center;
+  }
+  .pp-feedback-panel__content { display: flex; flex-direction: column; gap: var(--spacing-16); width: 100%; min-width: 0; }
+  .pp-feedback-panel__title { margin: 0; color: var(--color-text-primary); overflow-wrap: anywhere; }
+  .pp-feedback-panel__description { color: var(--color-text-secondary); overflow-wrap: anywhere; }
+  .pp-feedback-panel__description > :global(:first-child) { margin-block-start: 0; }
+  .pp-feedback-panel__description > :global(:last-child) { margin-block-end: 0; }
+  .pp-feedback-panel__indicator { display: flex; align-items: center; justify-content: center; max-width: 100%; min-width: 0; }
+  .pp-feedback-panel__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--spacing-16); width: 100%; min-width: 0; }
+  .pp-feedback-panel__actions > :global(*) { max-width: 100%; min-width: 0; overflow-wrap: anywhere; }
+  /* Preserve Button's one-line dimensions; grow only when its label wraps. */
+  .pp-feedback-panel__actions > :global(.pp-button) { height: auto; white-space: normal; }
+  .pp-feedback-panel__actions > :global(.pp-button--sm) { min-height: 52px; }
+  .pp-feedback-panel__actions > :global(.pp-button--lg) { min-height: 80px; }
+  .pp-feedback-panel[hidden] { display: none; }
+</style>

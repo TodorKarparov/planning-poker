@@ -12,7 +12,10 @@
     "dev": "npm run build && wrangler dev",
     "deploy": "npm run build && wrangler deploy",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
-    "test:local": "node tests/local.mjs"
+    "test:local": "node tests/local.mjs",
+    "dev:design-library": "npm run dev --workspace=planning-poker-design-library",
+    "check:design-library": "npm run check --workspace=planning-poker-design-library",
+    "build:design-library": "npm run build --workspace=planning-poker-design-library"
   },
   "dependencies": {
     "astro": "^7.4.0"
@@ -23,5 +26,8 @@
     "typescript": "^5.9.3",
     "wrangler": "4.110.0",
     "ws": "^8.18.0"
-  }
+  },
+  "workspaces": [
+    "packages/*"
+  ]
 }

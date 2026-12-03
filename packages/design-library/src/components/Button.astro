@@ -1,0 +1,136 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import '../../tokens/index.css';
+
+interface AppearanceProps {
+  variant?: 'primary' | 'secondary';
+  size?: 'lg' | 'sm';
+}
+
+type ButtonProps = HTMLAttributes<'button'> & { href?: undefined | null };
+type LinkProps = Omit<HTMLAttributes<'a'>, 'href' | 'aria-disabled'> & {
+  href: string | URL;
+  disabled?: never;
+  'aria-disabled'?: never;
+};
+type Props = AppearanceProps & (ButtonProps | LinkProps);
+
+const {
+  variant = 'primary',
+  size = 'lg',
+  class: className,
+  'class:list': classList,
+  ...attributes
+} = Astro.props;
+const isLink = attributes.href !== undefined && attributes.href !== null;
+const classes = ['pp-button', `pp-button--${variant}`, `pp-button--${size}`, className, classList];
+const buttonAttributes = attributes as HTMLAttributes<'button'>;
+// Also filter untyped/spread input: anchors must not inherit button form or disabled behavior.
+const buttonOnlyAttributes = new Set([
+  'disabled', 'aria-disabled', 'aria-pressed', 'form', 'formaction', 'formenctype',
+  'formmethod', 'formnovalidate', 'formtarget', 'name', 'value',
+  'command', 'commandfor', 'popovertarget', 'popovertargetaction',
+]);
+const linkAttributes = Object.fromEntries(Object.entries(attributes).filter(([key]) =>
+  !buttonOnlyAttributes.has(key) && !(key === 'type' && ['button', 'submit', 'reset'].includes(String(attributes[key])))
+)) as HTMLAttributes<'a'>;
+---
+
+{isLink ? <a {...linkAttributes} class:list={classes}><slot /></a> :
+  <button {...buttonAttributes} type={buttonAttributes.type ?? 'button'} class:list={classes}><slot /></button>}
+
+<style>
+  .pp-button {
+    --_button-fill: var(--color-primary-main);
+    --_button-image: none;
+    --_button-shadow: none;
+    --_button-border: transparent;
+    --_button-text: var(--color-background-main);
+    display: inline-flex;
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    height: 80px;
+    padding: var(--spacing-8) 44px;
+    border: 0;
+    border-radius: var(--radius-2xl);
+    background-color: var(--_button-fill);
+    background-image: var(--_button-image);
+    box-shadow: var(--_button-shadow);
+    color: var(--_button-text);
+    font-family: var(--text-button-lg-font-family);
+    font-size: var(--text-button-lg-font-size);
+    font-weight: var(--text-button-lg-font-weight);
+    font-style: normal;
+    line-height: var(--text-button-lg-line-height);
+    letter-spacing: var(--text-button-lg-letter-spacing);
+    text-transform: var(--text-button-lg-text-transform);
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .pp-button--sm {
+    height: 52px;
+    padding-inline: 28px;
+    font-family: var(--text-button-sm-font-family);
+    font-size: var(--text-button-sm-font-size);
+    font-weight: var(--text-button-sm-font-weight);
+    line-height: var(--text-button-sm-line-height);
+    letter-spacing: var(--text-button-sm-letter-spacing);
+    text-transform: var(--text-button-sm-text-transform);
+  }
+
+  .pp-button--secondary {
+    --_button-fill: transparent;
+    --_button-text: var(--color-text-primary);
+    --_button-border: var(--color-primary-main);
+    border: 3px solid var(--_button-border);
+  }
+
+  @media (hover: hover) {
+    .pp-button:is(:enabled, a[href]):hover {
+      --_button-shadow: var(--shadow-button-hover);
+    }
+    .pp-button--primary:is(:enabled, a[href]):hover {
+      --_button-image: var(--gradient-primary-button-hover);
+    }
+    .pp-button--secondary:is(:enabled, a[href]):hover {
+      --_button-fill: var(--color-primary-subtle);
+    }
+  }
+
+  .pp-button--primary:is(:enabled, a[href]):active {
+    --_button-image: none;
+    --_button-shadow: var(--shadow-button-primary-pressed);
+  }
+
+  .pp-button--secondary:is(:enabled, a[href]):active {
+    --_button-fill: var(--color-primary-subtle);
+    --_button-shadow: var(--shadow-button-secondary-pressed);
+  }
+
+  .pp-button:disabled {
+    --_button-text: var(--color-text-disabled);
+    cursor: not-allowed;
+    opacity: 1;
+  }
+
+  .pp-button--primary:disabled {
+    --_button-fill: var(--color-border-cards);
+  }
+
+  .pp-button--secondary:disabled {
+    --_button-border: var(--color-border-disabled);
+  }
+
+  .pp-button:focus-visible {
+    outline: auto;
+  }
+
+  /* Native hidden must win over this component's explicit display value. */
+  .pp-button[hidden] {
+    display: none;
+  }
+</style>

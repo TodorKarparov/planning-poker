@@ -1,0 +1,94 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import CardArtwork from './CardArtwork.astro';
+import type { ArtworkSize, NumericInput } from './card-artwork/geometry';
+
+interface Props extends Omit<HTMLAttributes<'button'>, 'aria-pressed'> {
+  value: NumericInput;
+  size?: ArtworkSize;
+  selected?: boolean;
+}
+
+const {
+  value,
+  size = 'lg',
+  selected = false,
+  type = 'button',
+  'aria-label': label = `Vote ${value}`,
+  class: className,
+  'class:list': classList,
+  ...attributes
+} = Astro.props;
+// Merge controlled attributes once so a runtime spread cannot contradict selected.
+const buttonAttributes: HTMLAttributes<'button'> = {
+  ...attributes,
+  type,
+  value,
+  'aria-label': label,
+  'aria-pressed': selected ? 'true' : 'false',
+};
+---
+
+<button
+  {...buttonAttributes}
+  class:list={['pp-voting-card', { 'pp-voting-card--sm': size === 'sm' }, className, classList]}
+><CardArtwork value={value} size={size} /></button>
+
+<style>
+  .pp-voting-card {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 118px;
+    height: 167px;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    box-shadow: none;
+    font: inherit;
+    line-height: 0;
+    vertical-align: middle;
+    appearance: none;
+    cursor: pointer;
+  }
+
+  .pp-voting-card--sm {
+    width: 100px;
+    height: 142px;
+  }
+
+  .pp-voting-card[aria-pressed='true'] {
+    box-shadow: var(--shadow-card-selected);
+  }
+
+  @media (hover: hover) {
+    .pp-voting-card:enabled:hover {
+      box-shadow: var(--shadow-card-selected);
+    }
+  }
+
+  /* Owner-approved keyboard focus stays independent of the hover/selection glow. */
+  .pp-voting-card:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  .pp-voting-card:focus-visible {
+    outline: 2px solid var(--color-primary-main);
+    outline-offset: 3px;
+  }
+
+  .pp-voting-card:disabled {
+    opacity: 1;
+    cursor: not-allowed;
+  }
+
+  .pp-voting-card[hidden] {
+    display: none;
+  }
+</style>

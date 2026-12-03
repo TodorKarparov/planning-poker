@@ -1,0 +1,64 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import '../../tokens/index.css';
+
+interface Props extends HTMLAttributes<'span'> {}
+const { class: className, 'class:list': classList, ...attributes } = Astro.props;
+---
+<span {...attributes} class:list={['pp-information-pill', className, classList]}>
+  <span class="pp-information-pill__border" aria-hidden="true">
+    <svg width="100%" height="100%" aria-hidden="true" focusable="false"><rect /></svg>
+  </span>
+  <span class="pp-information-pill__text text-button-sm"><slot /></span>
+</span>
+
+<style>
+  .pp-information-pill {
+    display: inline-flex;
+    position: relative;
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 52px;
+    padding: var(--spacing-8) 28px;
+    border: 2px solid transparent;
+    border-radius: var(--radius-2xl);
+    background: transparent;
+    color: var(--color-text-primary);
+    vertical-align: middle;
+  }
+  .pp-information-pill__text {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+  .pp-information-pill__border {
+    position: absolute;
+    /* The containing padding box excludes the reserved 2px border. */
+    inset: -2px;
+    display: block;
+    container-type: size;
+    pointer-events: none;
+  }
+  .pp-information-pill__border svg { display: block; overflow: visible; }
+  .pp-information-pill__border rect {
+    x: 1px;
+    y: 1px;
+    width: calc(100% - 2px);
+    height: calc(100% - 2px);
+    /* Match CSS's uniform radius normalization, including multiline pills. */
+    rx: min(calc(var(--radius-2xl) - 1px), calc(50cqw - 1px), calc(50cqh - 1px));
+    ry: min(calc(var(--radius-2xl) - 1px), calc(50cqw - 1px), calc(50cqh - 1px));
+    fill: none;
+    stroke: var(--color-border-pill);
+    stroke-width: 2px;
+    stroke-dasharray: 6px 6px;
+    stroke-linecap: butt;
+    stroke-linejoin: miter;
+  }
+  .pp-information-pill[hidden] { display: none; }
+</style>

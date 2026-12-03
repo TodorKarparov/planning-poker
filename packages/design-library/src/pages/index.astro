@@ -1,0 +1,806 @@
+---
+import ShowcaseLayout from '../layouts/ShowcaseLayout.astro';
+import Button from '../components/Button.astro';
+import TextField from '../components/TextField.astro';
+import CardArtwork from '../components/CardArtwork.astro';
+import VotingCard from '../components/VotingCard.astro';
+import YourCard from '../components/YourCard.astro';
+import Avatar from '../components/Avatar.astro';
+import InformationPill from '../components/InformationPill.astro';
+import VotingDeck from '../components/VotingDeck.astro';
+import InlineAlert from '../components/InlineAlert.astro';
+import LoadingSpinner from '../components/LoadingSpinner.astro';
+import FeedbackPanel from '../components/FeedbackPanel.astro';
+import Dialog from '../components/Dialog.astro';
+import { numericValues } from '../components/card-artwork/geometry';
+
+const variants = ['primary', 'secondary'] as const;
+const sizes = ['lg', 'sm'] as const;
+const states = ['default', 'hover', 'pressed', 'disabled'] as const;
+const votingCardExamples = [
+  { title: 'Default', selected: false, disabled: false, preview: 'default' },
+  { title: 'Hover', selected: false, disabled: false, preview: 'hover' },
+  { title: 'Selected', selected: true, disabled: false, preview: 'default' },
+  { title: 'Selected + hover', selected: true, disabled: false, preview: 'hover' },
+  { title: 'Keyboard focus', selected: false, disabled: false, preview: 'focus' },
+  { title: 'Selected + keyboard focus', selected: true, disabled: false, preview: 'focus' },
+  { title: 'Disabled', selected: false, disabled: true, preview: 'default' },
+  { title: 'Selected + disabled', selected: true, disabled: true, preview: 'default' },
+];
+const avatarGroups = [
+  { title: 'Participant', host: false, currentUser: false },
+  { title: 'Host', host: true, currentUser: false },
+  { title: 'Current user', host: false, currentUser: true },
+  { title: 'Current-user host', host: true, currentUser: true },
+];
+const avatarStates = [
+  { title: 'Taken', voted: false, revealed: false },
+  { title: 'Voted', voted: true, revealed: false },
+  { title: 'Vote Revealed', voted: true, revealed: true },
+  { title: 'No Vote', voted: false, revealed: true },
+];
+const avatarNames = ['Alex', 'Kristina Kirova', 'Alexandria Montgomery', 'A very long participant name beyond two lines', 'Supercalifragilisticexpialidocious', 'Élodie García'];
+const roomNames = ['Alexandria Montgomery', 'Kristina Kirova', 'Samuel Wellington', 'Élodie García', 'A very long participant name', 'Alex', 'Charlotte Henderson', 'Supercalifragilisticexpialidocious'];
+// Cropped room-comparison coordinates preserve the Figma seat centers and table geometry.
+const avatarRooms = [
+  { size: 'lg' as const, width: 900, height: 560, table: [140, 182, 600, 250], seats: [[195,52],[403,52],[611,52],[36,255],[764,255],[195,456],[403,456],[611,456]] },
+  { size: 'sm' as const, width: 800, height: 520, table: [115,158,550,220], seats: [[176,52],[364,52],[552,52],[35,231],[685,231],[176,398],[364,398],[552,398]] },
+];
+const textFieldExamples = [
+  { title: 'Default empty', focused: false, filled: false },
+  { title: 'Default filled', focused: false, filled: true },
+  { title: 'Disabled', focused: false, filled: false, disabled: true },
+  { title: 'Focused empty', focused: true, filled: false },
+  { title: 'Focused filled', focused: true, filled: true },
+  { title: 'Focused with hint', focused: true, filled: false, hint: 'This is a hint text.' },
+  { title: 'Focused filled with hint', focused: true, filled: true, hint: 'This is a hint text.' },
+  { title: 'Error empty', focused: false, filled: false, error: 'This is an error message.' },
+  { title: 'Error filled', focused: false, filled: true, error: 'This is an error message.' },
+  { title: 'Error focused empty', focused: true, filled: false, error: 'This is an error message.' },
+  { title: 'Error focused filled', focused: true, filled: true, error: 'This is an error message.' },
+];
+---
+
+<ShowcaseLayout title="Planning Poker · Component showcase">
+  <main>
+    <header>
+      <p class="eyebrow text-label-sm">Planning Poker Design System</p>
+      <h1 class="text-heading-lg">Button</h1>
+      <p class="text-body-md">Reusable native Astro buttons, using the original Figma foundations.</p>
+      <a href="https://www.figma.com/design/zDMpG9ZFF1ckkd9AcdBgKr/Planning-Poker-Design-System?node-id=60-12653">View the Figma reference</a>
+    </header>
+
+    <aside class="contrast-note" aria-labelledby="contrast-heading">
+      <h2 id="contrast-heading" class="text-heading-md">Contrast issue · resolve before production</h2>
+      <p>The small primary button preserves Figma's 16px medium text in #FCFDFD on #9381FF.
+        Its default contrast is approximately 3.02:1, below the 4.5:1 target for normal text.
+        The lighter hover gradient also needs review. Colors have not been changed.</p>
+    </aside>
+
+    <section aria-labelledby="states-heading">
+      <h2 id="states-heading" class="text-heading-md">Appearance reference</h2>
+      <p>Default, hover, and pressed examples below are simulated with showcase-only CSS.
+        Disabled examples use the native disabled attribute. These previews have no artificial component state props.</p>
+      {variants.map(variant => (
+        <section class="variant" aria-labelledby={`${variant}-heading`}>
+          <h3 id={`${variant}-heading`} class="text-heading-md">{variant === 'primary' ? 'Primary' : 'Secondary'}</h3>
+          <div class="size-grid">
+            {sizes.map(size => (
+              <div class="size-group">
+                <h4 class="text-label-sm">{size === 'lg' ? 'Large · 80px' : 'Small · 52px'}</h4>
+                {states.map(state => (
+                  <div class="state-example">
+                    <span class="state-label text-label-sm">{state}</span>
+                    <div class="button-scroll">
+                      <Button variant={variant} size={size} disabled={state === 'disabled'}
+                        data-preview-state={state} tabindex={state === 'disabled' ? undefined : -1}>
+                        {variant} button
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
+    </section>
+
+    <section class="interactive" aria-labelledby="interactive-heading">
+      <h2 id="interactive-heading" class="text-heading-md">Try the real interactions</h2>
+      <p>Hover with a pointer, hold the mouse button to see the pressed state, or use Tab to focus
+        and Space or Enter to activate. Disabled buttons are skipped by keyboard navigation.</p>
+      <div class="interactive-buttons">
+        {variants.map(variant => sizes.map(size => (
+          <Button variant={variant} size={size} id={`try-${variant}-${size}`}
+            aria-describedby="interaction-note">{`${variant} ${size === 'lg' ? 'large' : 'small'}`}</Button>
+        )))}
+        <Button disabled>Disabled primary</Button>
+        <Button variant="secondary" size="sm" disabled>Disabled secondary</Button>
+      </div>
+      <p id="interaction-note" class="text-body-sm">These type="button" controls have no application action. Focus uses your browser's native outline.</p>
+    </section>
+
+    <section aria-labelledby="spec-heading">
+      <h2 id="spec-heading" class="text-heading-md">Implementation notes</h2>
+      <p>Large: 80px high, 44px horizontal padding. Small: 52px high, 28px horizontal padding.
+        Both use a 64px radius. Secondary borders are 3px and included within the height.
+        Width follows the label; state changes keep the same geometry.</p>
+      <p>Typography is Poppins Medium, 3% tracking and uppercase: 24px with normal line height
+        for large, 16px / 24px for small. No transitions or browser JavaScript are included.</p>
+      <p>Long-label wrapping, responsive size switching, icons, loading, and a custom focus design
+        are not specified. Narrow showcase columns scroll so the reference buttons retain their dimensions.</p>
+    </section>
+
+    <section aria-labelledby="text-field-heading" class="text-field-showcase">
+      <h2 id="text-field-heading" class="text-heading-lg">TextField</h2>
+      <p>A native input with an associated label and a shared hint/error region.
+        The 11 Figma combinations below use the reusable TextField component.</p>
+      <a href="https://www.figma.com/design/zDMpG9ZFF1ckkd9AcdBgKr/Planning-Poker-Design-System?node-id=60-12909">View the TextField Figma reference</a>
+      <p class="text-body-sm">Focus in the reference grid is simulated with showcase-only CSS.
+        Widths are normalized to 360px, capped by the available space. Label and message heights grow with longer content.</p>
+      <div class="field-grid">
+        {textFieldExamples.map((example, index) => (
+          <div class="field-example" data-field-preview={example.focused ? 'focused' : 'default'}>
+            <h3 class="text-label-sm">{example.title}</h3>
+            <TextField id={`field-reference-${index}`} label="Label"
+              placeholder="Placeholder text" value={example.filled ? 'Text input by user' : undefined}
+              disabled={example.disabled} hint={example.hint} error={example.error} tabindex={-1} />
+          </div>
+        ))}
+      </div>
+      <aside class="field-accessibility-note">
+        <h3 class="text-heading-md">Focus and contrast review</h3>
+        <p>The original subtle borders and pale focus rings are preserved. Their contrast needs
+          review before production integration. Pointer and keyboard focus use the Figma border
+          and outer ring, with no additional browser outline.</p>
+      </aside>
+      <section aria-labelledby="field-interactive-heading" class="field-interactive">
+        <h3 id="field-interactive-heading" class="text-heading-md">Try typing and focus</h3>
+        <p>Type in the field, click its label, use Tab, then click elsewhere to blur.
+          The second field shows how an application-provided error combines with real focus.</p>
+        <div class="field-grid">
+          <div class="field-example">
+            <TextField id="field-interactive" label="Your label" name="example"
+              hint="This hint stays visible when the field loses focus." autocomplete="off" />
+          </div>
+          <div class="field-example">
+            <TextField id="field-error-example" label="Field with an error" name="example-error"
+              hint="This hint is replaced by the error." error="This is an error message."
+              value="Text input by user" autocomplete="off" />
+          </div>
+          <div class="field-example">
+            <TextField id="field-interactive-disabled" label="Disabled field" disabled placeholder="Placeholder text" />
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section aria-labelledby="card-artwork-heading" class="card-artwork-showcase">
+      <h2 id="card-artwork-heading" class="text-heading-lg">Numeric card artwork</h2>
+      <p>External SVG borders with intentional gaps and dynamic SVG values. This is decorative
+        artwork only; it contains no buttons, voting, or deck-toggle behavior.</p>
+      <p class="text-body-sm">Deck selection adds the existing glow. Numbered YourCard artwork
+        has no selection glow. Scroll the comparison horizontally on smaller screens.</p>
+      <div class="artwork-comparison">
+        <table>
+          <caption class="text-body-sm">All nine values, both sizes, and each supported appearance</caption>
+          <thead><tr>
+            <th scope="col">Value</th>
+            <th scope="col">Deck Large<br />Default</th>
+            <th scope="col">Deck Large<br />Selected</th>
+            <th scope="col">Deck Small<br />Default</th>
+            <th scope="col">Deck Small<br />Selected</th>
+            <th scope="col">YourCard Large<br />Numbered</th>
+            <th scope="col">YourCard Small<br />Numbered</th>
+          </tr></thead>
+          <tbody>
+            {numericValues.map(value => (
+              <tr>
+                <th scope="row">{value}</th>
+                <td><CardArtwork value={value} /></td>
+                <td><CardArtwork value={value} selected /></td>
+                <td><CardArtwork value={value} size="sm" /></td>
+                <td><CardArtwork value={value} size="sm" selected /></td>
+                <td><CardArtwork value={value} context="your-card" /></td>
+                <td><CardArtwork value={value} context="your-card" size="sm" /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <aside class="field-accessibility-note">
+        <h3 class="text-heading-md">Geometry and validation notes</h3>
+        <p>The numbered Small YourCard is centered in a stable 120 × 170px footprint.
+          Original outside strokes are preserved and may extend slightly beyond the layout box.</p>
+        <p>Figma provides only value 5 for numbered YourCard; the remaining values use the deck's
+          measured horizontal text offsets at YourCard font sizes. Review these derived compositions.
+          The original light-purple value color is preserved and needs contrast review before production.</p>
+        <p>The SVG is decorative and hidden from assistive technology. Future controls must provide
+          their own accessible name. The table headers identify each value and appearance here.</p>
+      </aside>
+    </section>
+
+    <section aria-labelledby="voting-card-heading" class="voting-card-showcase">
+      <h2 id="voting-card-heading" class="text-heading-lg">VotingCard</h2>
+      <p>A native button using the shared numeric artwork. Hover is temporary; selection is
+        supplied by the application. Both use one identical glow on the button.</p>
+      <p class="text-body-sm">The reference grid simulates hover and focus with showcase-only CSS.
+        Selected and disabled examples use real component props. Keyboard focus uses the approved purple outline
+        independently of selection; ordinary pointer clicks do not show it.</p>
+      {sizes.map(size => (
+        <section class="voting-size" aria-labelledby={`voting-${size}-heading`}>
+          <h3 id={`voting-${size}-heading`} class="text-heading-md">{size === 'lg' ? 'Large · 118 × 167px' : 'Small · 100 × 142px'}</h3>
+          <div class="voting-state-grid">
+            {votingCardExamples.map(example => (
+              <div class="voting-state-example" data-voting-preview={example.preview}>
+                <h4 class="text-label-sm">{example.title}</h4>
+                <VotingCard value={size === 'lg' ? 5 : 13} size={size}
+                  selected={example.selected} disabled={example.disabled} tabindex={-1} />
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
+      <section aria-labelledby="voting-interactive-heading" class="voting-live">
+        <h3 id="voting-interactive-heading" class="text-heading-md">Try the real interactions</h3>
+        <p>Move the pointer onto and away from each card. The selected glow stays when you leave;
+          hovering a selected card does not intensify it. Use Tab, Enter, and Space to test native
+          focus and activation. Disabled cards cannot activate or receive hover feedback.</p>
+        <p class="text-body-sm">These examples have fixed selection props. Clicking does not select a
+          card, send a vote, or close a deck. The application will own those actions.</p>
+        <div class="voting-live-grid">
+          {sizes.map(size => (
+            <div class="voting-live-group">
+              <h4 class="text-label-sm">{size === 'lg' ? 'Large' : 'Small'}</h4>
+              <div class="voting-live-cards">
+                <div><VotingCard id={`voting-live-${size}`} size={size} value={0} /><p class="text-body-xs">Unselected</p></div>
+                <div><VotingCard id={`voting-live-selected-${size}`} size={size} value={13} selected /><p class="text-body-xs">Selected</p></div>
+                <div><VotingCard id={`voting-live-disabled-${size}`} size={size} value={5} disabled /><p class="text-body-xs">Disabled</p></div>
+                <div><VotingCard id={`voting-live-selected-disabled-${size}`} size={size} value={21} selected disabled /><p class="text-body-xs">Selected + disabled</p></div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+      <p class="text-body-sm">The artwork's original light-purple text contrast remains a known
+        issue for production review. No artwork colors or geometry have been changed.</p>
+    </section>
+
+    <section aria-labelledby="your-card-heading" class="your-card-showcase">
+      <h2 id="your-card-heading" class="text-heading-lg">YourCard</h2>
+      <p>The card stays anchored while the helper fades and the label moves within a reserved header.
+        Numbered artwork replaces the whole question-mark face. Selection and availability are independent.</p>
+      {sizes.map(size => <section>
+        <h3 class="text-heading-md">{size === 'lg' ? 'Large' : 'Small'}</h3>
+        <div class="your-card-examples">
+          <div><h4 class="text-label-sm">Disabled · empty</h4><YourCard size={size} /></div>
+          <div><h4 class="text-label-sm">Enabled · empty</h4><YourCard size={size} disabled={false} /></div>
+          <div><h4 class="text-label-sm">Enabled · selected</h4><YourCard size={size} disabled={false} value={5} /></div>
+          <div><h4 class="text-label-sm">Disabled · selected</h4><YourCard size={size} value={0} hint="Voting is unavailable" /></div>
+        </div>
+      </section>)}
+      <section aria-labelledby="your-card-demo-heading" class="your-card-demo">
+        <h3 id="your-card-demo-heading" class="text-heading-md">Try the fixed-position transition</h3>
+        <p>Toggle availability, choose a number (including zero), or clear it. The dashed guides mark
+          the card regions. The controls below update presentation only; no votes are sent.</p>
+        <div class="your-card-controls">
+          <label><input id="your-card-available" type="checkbox" /> Voting available</label>
+          <label>Selected value <select id="your-card-value"><option value="">No selection</option>{numericValues.map(value => <option value={value}>{value}</option>)}</select></label>
+          <Button id="your-card-clear" size="sm" variant="secondary">Clear selection</Button>
+        </div>
+        <div class="your-card-demo-grid">
+          {sizes.map(size => <div class="your-card-demo-example" data-demo-size={size}>
+            <h4 class="text-label-sm">{size === 'lg' ? 'Large' : 'Small'}</h4>
+            <YourCard id={`your-card-live-${size}`} size={size} aria-controls={`your-card-deck-${size}`} />
+            <p id={`your-card-deck-${size}`} class="text-body-sm" hidden>Deck preview open. Activate YourCard again to close.</p>
+          </div>)}
+        </div>
+      </section>
+      <aside class="field-accessibility-note">
+        <p>The 200ms ease transition is an implementation choice; reduced-motion preferences remove it.
+          Keyboard focus uses the approved purple card outline. The numbered artwork retains its known
+          contrast limitation and derived non-5 YourCard positions; review before production integration.</p>
+      </aside>
+    </section>
+
+    <section aria-labelledby="avatar-heading" class="avatar-showcase">
+      <h2 id="avatar-heading" class="text-heading-lg">Avatar</h2>
+      <p>Both sizes and all 34 Figma combinations. Purple borders indicate voted participants only;
+        No Vote shows a hyphen without a border. The current-user purple border is intentionally subtle.</p>
+      {sizes.map(size => <section>
+        <h3 class="text-heading-md">{size === 'lg' ? 'Large · 80px circle / 110px caption' : 'Small · 60px circle / 90px caption'}</h3>
+        <div class="avatar-matrix-scroll">
+          <table class="avatar-matrix">
+            <caption class="text-body-sm">{size === 'lg' ? 'Large' : 'Small'} static variant matrix</caption>
+            <thead><tr><th scope="col">State</th>{avatarGroups.map(group => <th scope="col">{group.title}</th>)}</tr></thead>
+            <tbody>
+              <tr><th scope="row">Empty seat</th><td colspan="4"><Avatar size={size} data-avatar-example="empty" /></td></tr>
+              {avatarStates.map(state => <tr><th scope="row">{state.title}</th>{avatarGroups.map(group => <td>
+                <Avatar name="Name" initial="N" size={size} host={group.host} currentUser={group.currentUser}
+                  voted={state.voted} revealed={state.revealed} value={state.revealed && state.voted ? 5 : null}
+                  data-avatar-example="matrix" />
+              </td>)}</tr>)}
+            </tbody>
+          </table>
+        </div>
+      </section>)}
+      <section class="avatar-motion-demo" aria-labelledby="avatar-motion-heading">
+        <h3 id="avatar-motion-heading" class="text-heading-md">Try voting and reveal</h3>
+        <p>Record votes to draw the border clockwise over 600ms. Reveal performs three full turns
+          over 900ms, switching the initial at the final edge-on crossing. Crowns and names stay still.</p>
+        <div class="avatar-motion-controls">
+          <Button id="avatar-demo-vote" size="sm">Record votes</Button>
+          <Button id="avatar-demo-reveal" size="sm">Reveal estimates</Button>
+          <Button id="avatar-demo-reset" size="sm" variant="secondary">Reset</Button>
+          <label>First estimate <select id="avatar-demo-value"><option value="0">0</option><option value="13">13</option><option value="34">34</option></select></label>
+        </div>
+        <p class="text-body-sm">Reset works during either animation. Repeat reveal clicks do not restart it.
+          Reduced-motion preferences show final states immediately. The current-user border remains
+          the same purple as its face, as approved.</p>
+        {sizes.map(size => <section>
+          <h4 class="text-label-sm">{size === 'lg' ? 'Large' : 'Small'}</h4>
+          <div class="avatar-motion-grid">
+            {avatarGroups.map((group,i) => <div class="avatar-motion-example">
+              <p class="text-body-xs">{group.title}</p>
+              <Avatar id={`avatar-motion-${size}-${i}`} size={size} name={['Nora','Samuel Wellington','Kristina Kirova','Alexandria Montgomery'][i]}
+                host={group.host} currentUser={group.currentUser} data-avatar-demo-index={i} />
+            </div>)}
+            <div class="avatar-motion-example"><p class="text-body-xs">Non-voter</p><Avatar id={`avatar-motion-${size}-none`} size={size} name="Élodie García" data-avatar-demo-nonvoter /></div>
+          </div>
+        </section>)}
+      </section>
+      <section class="avatar-name-review">
+        <h3 class="text-heading-md">Names and numeric values</h3>
+        <p>Two reserved lines, natural word wrapping, and an ellipsis for overflow. Full names remain
+          in the accessible description and hover title. No visible “(you)” labels are added.</p>
+        {sizes.map(size => <div class="avatar-name-grid">
+          {avatarNames.map(name => <Avatar name={name} size={size} data-avatar-example="name" />)}
+        </div>)}
+        <div class="avatar-name-grid">
+          {sizes.map(size => numericValues.map(value => <Avatar name={`Estimate ${value}`} size={size} voted revealed value={value} data-avatar-example="value" />))}
+        </div>
+      </section>
+      <section class="avatar-room-review">
+        <h3 class="text-heading-md">Caption widths in the room layout</h3>
+        <p>These cropped comparisons preserve seat centers and table dimensions from the Figma
+          1440px and 1280px room designs. The dashed caption columns are documentation guides.
+          Scroll horizontally on smaller screens; this preview does not change the main application.</p>
+        {avatarRooms.map(room => <div class="avatar-room-example">
+          <h4 class="text-label-sm">{room.size === 'lg' ? 'Large · 110px name width' : 'Small · 90px name width'}</h4>
+          <div class="avatar-room-scroll"><div class="avatar-room-stage" style={`width:${room.width}px;height:${room.height}px`}>
+            <div class="avatar-room-table" style={`left:${room.table[0]}px;top:${room.table[1]}px;width:${room.table[2]}px;height:${room.table[3]}px`}><span class="text-body-sm">Room layout comparison</span></div>
+            {room.seats.map(([x,y],i) => <div class="avatar-room-seat" style={`left:${x - 15}px;top:${y}px`}>
+              <Avatar name={roomNames[i]} size={room.size} host={i === 0} currentUser={i === 0} voted={i % 2 === 0} />
+            </div>)}
+          </div></div>
+        </div>)}
+      </section>
+      <aside class="field-accessibility-note">
+        <h3 class="text-heading-md">Accepted design decisions</h3>
+        <p>The current-user face and voting border both use #9381FF. Their low distinction is
+          accepted: do not darken the border or add a white/separated ring. YourCard provides additional vote feedback.</p>
+        <p>Four current-user No Vote nodes still contain a same-colored stroke in Figma. Every No Vote
+          example here follows the approved correction and has no visible border. The caption widths and
+          reserved second line follow the reviewed name-layout requirements rather than the original single-line examples.</p>
+        <p>Crowns use transparent 4× source exports and one silhouette-aware shadow for every host. Static references do not animate on render; the controls explicitly trigger one-shot motion.</p>
+      </aside>
+    </section>
+
+    <section aria-labelledby="information-pill-heading" class="information-pill-showcase">
+      <h2 id="information-pill-heading" class="text-heading-lg">InformationPill</h2>
+      <p>A non-interactive Small status pill. Width follows the message; the background remains transparent.
+        The 2px purple border uses the exact 6px dash / 6px gap pattern.</p>
+      <div class="pill-message-list">
+        <InformationPill>Waiting for host to start voting</InformationPill>
+        <InformationPill>Pick your card</InformationPill>
+        <InformationPill>Waiting for others to vote</InformationPill>
+      </div>
+      <section class="pill-room-review">
+        <h3 class="text-heading-md">At the center of the table</h3>
+        <p class="text-body-sm">A 550 × 220px comparison panel using the inspected Small room's table
+          dimensions and background. The pill adds no fill or interaction.</p>
+        <div class="pill-room-panel"><InformationPill>Waiting for others to vote</InformationPill></div>
+      </section>
+      <section class="pill-wrap-review">
+        <h3 class="text-heading-md">Narrow layouts</h3>
+        <p class="text-body-sm">Text stays on one line when it fits. Smaller containers allow word wrapping
+          and a taller pill while retaining padding and the exact border pattern.</p>
+        <div class="pill-wrap-grid">
+          <div class="pill-wrap-example"><p class="text-body-xs">240px container</p><div style="width:240px;max-width:100%"><InformationPill>Waiting for host to start voting</InformationPill></div></div>
+          <div class="pill-wrap-example"><p class="text-body-xs">160px container</p><div style="width:160px;max-width:100%"><InformationPill>Waiting for others to vote</InformationPill></div></div>
+        </div>
+      </section>
+      <p class="text-body-sm">No button semantics, focus stop, interactive states, or automatic live region.
+        The application decides whether and how changing messages should be announced.</p>
+    </section>
+
+    <section aria-labelledby="voting-deck-heading" class="voting-deck-showcase">
+      <h2 id="voting-deck-heading" class="text-heading-lg">VotingDeck</h2>
+      <p>The original prototype animations: a 680ms deal with a 55ms stagger, followed by
+        a separate 340ms downward exit with a reversed 22ms stagger.</p>
+      <p class="text-body-sm">Open, close or toggle YourCard during motion to interrupt it. Select any
+        value to update YourCard and close the deck. This is showcase-only selection behavior.</p>
+      {sizes.map(size => <section class="deck-demo" data-deck-demo={size}>
+        <h3 class="text-heading-md">{size === 'lg' ? 'Large' : 'Small'}</h3>
+        <div class="deck-demo-controls">
+          <Button size="sm" data-deck-action="start">Start voting</Button>
+          <Button size="sm" variant="secondary" data-deck-action="open">Open deck</Button>
+          <Button size="sm" variant="secondary" data-deck-action="close">Close deck</Button>
+          <Button size="sm" variant="secondary" data-deck-action="clear">Clear selection</Button>
+        </div>
+        <div class:list={['deck-demo-layout', {'deck-demo-layout--sm':size==='sm'}]}>
+          <YourCard id={`deck-trigger-${size}`} size={size} aria-controls={`deck-demo-${size}`} />
+          <div class="deck-demo-slot"><VotingDeck id={`deck-demo-${size}`} size={size} /></div>
+        </div>
+        <p class="text-body-sm">Start voting opens the deck automatically. YourCard then toggles it.
+          Scroll horizontally if needed; card sizes, final positions and original motion offsets stay unchanged.</p>
+      </section>)}
+      <p class="text-body-sm">Reduced-motion users see the final state immediately. Focus enters the
+        selected card (or first card) after opening and returns to YourCard when a focused deck closes.</p>
+    </section>
+
+    <section aria-labelledby="inline-alert-heading" class="inline-alert-showcase">
+      <h2 id="inline-alert-heading" class="text-heading-lg">InlineAlert</h2>
+      <p>Compact form errors with optional descriptions. The parent controls the width; longer text
+        wraps naturally and the alert grows with its content.</p>
+      <div class="inline-alert-examples">
+        <div class="inline-alert-example">
+          <h3 class="text-heading-md">Title only</h3>
+          <InlineAlert title="Something went wrong" />
+        </div>
+        <div class="inline-alert-example">
+          <h3 class="text-heading-md">One-line description</h3>
+          <InlineAlert title="We couldn’t join the room." description="Please try again." />
+        </div>
+        <div class="inline-alert-example">
+          <h3 class="text-heading-md">Multiline description</h3>
+          <InlineAlert title="Room creation failed">We couldn’t create your room.<br />Please try again.</InlineAlert>
+        </div>
+        <div class="inline-alert-example">
+          <h3 class="text-heading-md">Room is full — Figma example</h3>
+          <InlineAlert title="This room is full." description="Ask the host if a spot becomes available." />
+        </div>
+      </div>
+      <div class="inline-alert-narrow-example">
+        <h3 class="text-heading-md">Narrow container (240px)</h3>
+        <InlineAlert title="This room is full." description="Ask the host if a spot becomes available." />
+      </div>
+      <p class="text-body-sm">These examples have no automatic announcements or focus stops. The application
+        controls when errors appear and whether they need alert or live-region semantics.</p>
+    </section>
+
+    <section aria-labelledby="loading-spinner-heading" class="loading-spinner-showcase">
+      <h2 id="loading-spinner-heading" class="text-heading-lg">LoadingSpinner</h2>
+      <p>The complete ring starts at Figma Phase 4 and loops clockwise through Phases 2, 3 and 4.
+        Each transition takes 300ms, with a 1ms hold at each pose (903ms per cycle).</p>
+      <div class="spinner-example-grid">
+        <div class="spinner-example">
+          <h3 class="text-heading-md">Animated default</h3>
+          <div class="spinner-stage"><LoadingSpinner /></div>
+        </div>
+        <div class="spinner-example">
+          <h3 class="text-heading-md">Beside visible loading text</h3>
+          <div class="spinner-stage spinner-with-message"><LoadingSpinner /><p class="text-body-md">Creating your room…</p></div>
+        </div>
+        <div class="spinner-example">
+          <h3 class="text-heading-md">Independently labelled</h3>
+          <div class="spinner-stage"><LoadingSpinner label="Loading room" /></div>
+          <p class="text-body-sm">Accessible name: “Loading room”. No automatic announcement.</p>
+        </div>
+        <div class="spinner-example">
+          <h3 class="text-heading-md">Pale background</h3>
+          <div class="spinner-stage spinner-stage--pale"><LoadingSpinner /></div>
+        </div>
+        <div class="spinner-example spinner-preview--reduced">
+          <h3 class="text-heading-md">Reduced-motion reference</h3>
+          <div class="spinner-stage"><LoadingSpinner /><p class="text-body-md">Loading your room…</p></div>
+        </div>
+      </div>
+      <p class="text-body-sm">48 × 48px logical size; the 8px ring extends 4px outside each edge to
+        56 × 56px. The center is transparent and the white gradient stop stays opaque on pale backgrounds.
+        Reduced-motion preferences show the static complete ring.</p>
+    </section>
+
+    <section aria-labelledby="feedback-panel-heading">
+      <h2 id="feedback-panel-heading" class="text-heading-lg">FeedbackPanel</h2>
+      <p>Shared presentation for feedback pages and dialog content. Navigation actions use Button’s native anchor rendering.</p>
+      <div class="feedback-panel-examples">
+        <div class="feedback-panel-example">
+          <h3 class="text-heading-md">Room ended</h3>
+          <div class="feedback-panel-stage">
+            <FeedbackPanel title="This room has ended" headingLevel={4}>
+              The room you’re trying to join no longer exists.
+              <Fragment slot="actions"><Button href="#feedback-panel-heading" size="sm" variant="secondary">Go to Homepage</Button><Button href="#feedback-panel-heading" size="sm">Join another room</Button></Fragment>
+            </FeedbackPanel>
+          </div>
+        </div>
+        <div class="feedback-panel-example">
+          <h3 class="text-heading-md">Room creation failed</h3>
+          <div class="feedback-panel-stage">
+            <FeedbackPanel title="Room creation failed" headingLevel={4}>
+              We couldn’t create your room. Please try again.
+              <Button slot="actions" size="sm">Retry</Button>
+            </FeedbackPanel>
+          </div>
+        </div>
+        <div class="feedback-panel-example">
+          <h3 class="text-heading-md">Connection lost</h3>
+          <div class="feedback-panel-stage">
+            <FeedbackPanel title="Connection lost" headingLevel={4}>
+              Trying to reconnect.<br />Please, wait...
+              <LoadingSpinner slot="indicator" />
+              <Button slot="actions" size="sm" variant="secondary">Leave Room</Button>
+            </FeedbackPanel>
+          </div>
+        </div>
+        <div class="feedback-panel-example">
+          <h3 class="text-heading-md">Without actions</h3>
+          <div class="feedback-panel-stage">
+            <FeedbackPanel title="Setting up the table" headingLevel={4}>
+              Your room will be ready shortly.
+              <LoadingSpinner slot="indicator" />
+            </FeedbackPanel>
+          </div>
+        </div>
+      </div>
+      <p class="text-body-sm">Preview actions do not create, leave, or join rooms. Loading state and
+        announcements remain application-owned. Small primary Button text contrast is still an unresolved
+        design issue; its approved colors are preserved.</p>
+    </section>
+
+    <section aria-labelledby="dialog-heading">
+      <h2 id="dialog-heading" class="text-heading-lg">Dialog</h2>
+      <p>Native modal examples. Escape and backdrop dismissal can be disabled; explicit actions still close the preview.</p>
+      <div class="dialog-demo-controls">
+        <label><input id="dialog-demo-dismissible" type="checkbox" checked /> Allow Escape and backdrop dismissal</label>
+        <Button size="sm" data-dialog-demo-open="dialog-connection">Connection lost</Button>
+        <Button size="sm" variant="secondary" data-dialog-demo-open="dialog-failed">Reconnection failed</Button>
+      </div>
+      <p class="text-body-sm">Preview actions only close or switch examples. No reconnect or navigation logic is implemented.</p>
+      <Dialog id="dialog-connection" aria-labelledby="dialog-connection-panel-title" aria-describedby="dialog-connection-panel-description">
+        <FeedbackPanel id="dialog-connection-panel" title="Connection lost">
+          Trying to reconnect.<br />Please, wait...
+          <LoadingSpinner slot="indicator" />
+          <Button slot="actions" size="sm" variant="secondary" data-dialog-demo-close>Leave Room</Button>
+        </FeedbackPanel>
+      </Dialog>
+      <Dialog id="dialog-failed" aria-labelledby="dialog-failed-panel-title" aria-describedby="dialog-failed-panel-description">
+        <FeedbackPanel id="dialog-failed-panel" title="We couldn’t reconnect">
+          You can try again or leave the room and return to the homepage.
+          <Fragment slot="actions">
+            <Button size="sm" variant="secondary" data-dialog-demo-close>Leave Room</Button>
+            <Button size="sm" data-dialog-demo-retry>Try Again</Button>
+          </Fragment>
+        </FeedbackPanel>
+      </Dialog>
+    </section>
+
+    <footer class="text-body-sm">
+      <p>Development showcase only. Foundation tokens and the standalone preview.html remain available.</p>
+    </footer>
+  </main>
+</ShowcaseLayout>
+
+<style>
+  .dialog-demo-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-16); }
+  .dialog-demo-controls label { flex-basis: 100%; }
+  .feedback-panel-examples { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 577px), 1fr)); gap: var(--spacing-32); }
+  .feedback-panel-example { display: grid; align-content: start; gap: var(--spacing-16); min-width: 0; }
+  .feedback-panel-stage { display: flex; justify-content: center; padding: var(--spacing-16); min-width: 0; background: var(--color-primary-subtle); border-radius: var(--radius-lg); }
+  main { width: min(100%, 72rem); margin-inline: auto; padding: var(--spacing-48) var(--spacing-24); }
+  header { display: grid; gap: var(--spacing-12); margin-bottom: var(--spacing-32); }
+  h1, h2, h3, h4, p { margin: 0; }
+  .eyebrow, .state-label, footer { color: var(--color-text-secondary); }
+  main > section, .contrast-note { padding: var(--spacing-24); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-lg); background: var(--color-background-cards); margin-bottom: var(--spacing-24); }
+  main > section > * + :not(dialog), .contrast-note > * + * { margin-top: var(--spacing-16); }
+  .contrast-note { border-color: var(--color-error-border); background: var(--color-error-background); }
+  .variant + .variant { margin-top: var(--spacing-40); }
+  .size-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-32); margin-top: var(--spacing-20); }
+  .size-group { min-width: 0; }
+  .state-example { margin-top: var(--spacing-20); }
+  .state-label { display: block; text-transform: capitalize; margin-bottom: var(--spacing-8); }
+  .button-scroll { overflow-x: auto; padding: var(--spacing-12) var(--spacing-8); }
+  .interactive-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-20); overflow-x: auto; padding: var(--spacing-12) var(--spacing-8); }
+  footer { margin-top: var(--spacing-32); }
+
+  /* Documentation only: these selectors never ship with Button.astro. */
+  .state-example :global(.pp-button[data-preview-state]) {
+    --_button-image: none;
+    --_button-shadow: none;
+  }
+  .state-example :global(.pp-button--primary[data-preview-state]) { --_button-fill: var(--color-primary-main); }
+  .state-example :global(.pp-button--secondary[data-preview-state]) { --_button-fill: transparent; }
+  .state-example :global(.pp-button[data-preview-state='hover']) { --_button-shadow: var(--shadow-button-hover); }
+  .state-example :global(.pp-button--primary[data-preview-state='hover']) { --_button-image: var(--gradient-primary-button-hover); }
+  .state-example :global(.pp-button--secondary[data-preview-state='hover']),
+  .state-example :global(.pp-button--secondary[data-preview-state='pressed']) { --_button-fill: var(--color-primary-subtle); }
+  .state-example :global(.pp-button--primary[data-preview-state='pressed']) { --_button-shadow: var(--shadow-button-primary-pressed); }
+  .state-example :global(.pp-button--secondary[data-preview-state='pressed']) { --_button-shadow: var(--shadow-button-secondary-pressed); }
+  .state-example :global(.pp-button--primary[data-preview-state='disabled']) { --_button-fill: var(--color-border-cards); }
+
+  .spinner-example-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: var(--spacing-24); }
+  .spinner-example { display: grid; align-content: start; gap: var(--spacing-16); min-width: 0; }
+  .spinner-stage { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-16); padding: var(--spacing-16); min-height: 80px; min-width: 0; background: var(--color-background-cards); border-radius: var(--radius-md); }
+  .spinner-stage--pale { background: var(--color-primary-subtle); }
+  .spinner-with-message p { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  /* Documentation-only simulation; production reduced motion uses the media query. */
+  .spinner-preview--reduced :global(.pp-loading-spinner__artwork) { animation: none; }
+  .inline-alert-examples { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 358px), 1fr)); gap: var(--spacing-32); }
+  .inline-alert-example { width: 358px; max-width: 100%; min-width: 0; display: grid; align-content: start; gap: var(--spacing-16); }
+  .inline-alert-narrow-example { width: 240px; max-width: 100%; min-width: 0; }
+  .deck-demo { display: grid; gap: var(--spacing-16); }
+  .deck-demo-controls { display: flex; flex-wrap: wrap; gap: var(--spacing-16); }
+  .deck-demo-layout { display: grid; grid-template-columns: 168px minmax(0, 1fr); align-items: start; gap: var(--spacing-24); }
+  .deck-demo-slot { min-width: 0; padding-top: 71px; }
+  .deck-demo-layout--sm { grid-template-columns: 120px minmax(0, 1fr); }
+  .deck-demo-layout--sm .deck-demo-slot { padding-top: 84px; }
+  @media (max-width: 40rem) { .deck-demo-layout, .deck-demo-layout--sm { grid-template-columns: minmax(0, 1fr); } .deck-demo-slot, .deck-demo-layout--sm .deck-demo-slot { padding-top: 0; } }
+  .pill-message-list { min-width: 0; grid-template-columns: minmax(0, 1fr); display: grid; justify-items: start; gap: var(--spacing-16); }
+  .pill-room-review, .pill-wrap-review { grid-template-columns: minmax(0, 1fr); display: grid; gap: var(--spacing-16); min-width: 0; }
+  .pill-room-panel { grid-template-columns: minmax(0, 1fr); display: grid; place-items: center; box-sizing: border-box; width: 550px; max-width: 100%; min-height: 220px; padding: var(--spacing-24); border-radius: var(--radius-2xl); background: var(--color-primary-subtle); }
+  .pill-wrap-grid { display: flex; flex-wrap: wrap; gap: var(--spacing-32); }
+  .pill-wrap-example { display: grid; gap: var(--spacing-12); min-width: 0; max-width: 100%; }
+  .avatar-motion-demo { display: grid; gap: var(--spacing-16); }
+  .avatar-motion-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-16); }
+  .avatar-motion-controls select { font: inherit; }
+  .avatar-motion-grid { display: flex; flex-wrap: wrap; align-items: start; gap: var(--spacing-24); padding-block: var(--spacing-16); }
+  .avatar-motion-example { display: grid; justify-items: center; gap: 48px; }
+  .avatar-matrix-scroll, .avatar-room-scroll { overflow-x: auto; max-width: 100%; }
+  .avatar-matrix { width: 100%; border-spacing: 0; border-collapse: separate; text-align: center; }
+  .avatar-matrix caption { text-align: left; color: var(--color-text-secondary); margin-block: var(--spacing-16); }
+  .avatar-matrix th { font: var(--text-label-sm-font-weight) var(--text-label-sm-font-size)/var(--text-label-sm-line-height) var(--text-label-sm-font-family); }
+  .avatar-matrix td { padding: 48px var(--spacing-16) var(--spacing-16); vertical-align: top; }
+  .avatar-matrix th { padding: var(--spacing-16); }
+  .avatar-matrix tbody tr + tr > * { border-top: 1px solid var(--color-border-subtle); }
+  .avatar-name-review, .avatar-room-review { display: grid; gap: var(--spacing-16); }
+  .avatar-name-grid { display: flex; flex-wrap: wrap; align-items: start; gap: var(--spacing-24); padding: var(--spacing-16); }
+  .avatar-room-example { min-width: 0; }
+  .avatar-room-scroll { width: 100%; min-width: 0; }
+  .avatar-room-stage { position: relative; }
+  .avatar-room-table { position: absolute; display: grid; place-items: center; box-sizing: border-box; border: 1px solid var(--color-border-cards); border-radius: 64px; background: var(--color-primary-empty); color: var(--color-text-secondary); }
+  .avatar-room-seat { position: absolute; }
+  .avatar-room-seat :global(.pp-avatar__name) { outline: 1px dashed var(--color-border-subtle); }
+  .your-card-examples { display: flex; flex-wrap: wrap; align-items: start; gap: var(--spacing-32); padding: var(--spacing-16); }
+  .your-card-examples h4 { margin-bottom: var(--spacing-16); }
+  .your-card-demo { display: grid; gap: var(--spacing-16); }
+  .your-card-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-16); }
+  .your-card-controls select { font: inherit; max-width: 100%; }
+  .your-card-demo-grid { display: flex; flex-wrap: wrap; align-items: start; gap: var(--spacing-48); }
+  .your-card-demo-example { display: grid; gap: var(--spacing-16); width: 200px; }
+  .your-card-demo-example :global(.pp-your-card__button) { outline: 1px dashed var(--color-border-disabled); outline-offset: 6px; }
+  .your-card-demo-example :global(.pp-your-card__button:focus-visible) { outline: 2px solid var(--color-primary-main); outline-offset: 3px; }
+  .voting-size { margin-top: var(--spacing-32); }
+  .voting-state-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--spacing-24); margin-top: var(--spacing-20); }
+  .voting-state-example { padding: var(--spacing-12); }
+  .voting-state-example > h4 { min-height: 40px; margin-bottom: var(--spacing-16); color: var(--color-text-secondary); }
+  .voting-state-example[data-voting-preview='hover'] :global(.pp-voting-card:enabled) { box-shadow: var(--shadow-card-selected); }
+  .voting-state-example[data-voting-preview='focus'] :global(.pp-voting-card:enabled) { outline: 2px solid var(--color-primary-main); outline-offset: 3px; }
+  .voting-live { display: grid; gap: var(--spacing-16); margin-top: var(--spacing-32); }
+  .voting-live-grid { display: grid; gap: var(--spacing-32); }
+  .voting-live-cards { display: flex; flex-wrap: wrap; align-items: start; gap: var(--spacing-24); padding: var(--spacing-16); }
+  .voting-live-cards p { margin-top: var(--spacing-12); color: var(--color-text-secondary); }
+
+  .artwork-comparison { overflow-x: auto; max-width: 100%; }
+  .artwork-comparison table { border-collapse: separate; border-spacing: 0; width: 100%; }
+  .artwork-comparison caption { text-align: left; margin-bottom: var(--spacing-16); color: var(--color-text-secondary); }
+  .artwork-comparison th { font: var(--text-label-sm-font-weight) var(--text-label-sm-font-size)/var(--text-label-sm-line-height) var(--text-label-sm-font-family); }
+  .artwork-comparison td, .artwork-comparison th { padding: var(--spacing-16) var(--spacing-12); text-align: center; vertical-align: middle; }
+  .artwork-comparison tbody th { color: var(--color-text-secondary); }
+  .artwork-comparison tbody tr + tr > * { border-top: 1px solid var(--color-border-subtle); }
+
+  .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-32); padding: var(--spacing-8); }
+  .field-example { width: 360px; max-width: 100%; min-width: 0; }
+  .field-example > h3 { margin-bottom: var(--spacing-16); color: var(--color-text-secondary); }
+  .field-accessibility-note, .field-interactive { display: grid; gap: var(--spacing-12); }
+  .field-accessibility-note { padding: var(--spacing-16); background: var(--color-primary-subtle); border-radius: var(--radius-md); }
+  .field-example[data-field-preview='focused'] :global(.pp-text-field__input:enabled) {
+    --_text-field-border: var(--color-primary-light);
+    --_text-field-shadow: var(--shadow-text-field-focus);
+  }
+  .field-example[data-field-preview='focused'] :global(.pp-text-field__input[aria-invalid='true']:enabled) {
+    --_text-field-border: var(--color-error-border);
+    --_text-field-shadow: var(--shadow-text-field-focus-error);
+  }
+  @media (max-width: 50rem) { .field-grid { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 50rem) { .size-grid { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 30rem) {
+    main { padding: var(--spacing-32) var(--spacing-16); }
+    main > section, .contrast-note { padding: var(--spacing-16); }
+  }
+</style>
+
+<script>
+  import { updateYourCard } from '../components/your-card';
+  import { updateAvatars } from '../components/avatar';
+  import { updateVotingDeck } from '../components/voting-deck';
+  import { openDialog, closeDialog } from '../components/dialog';
+  const dialogDismissible = document.querySelector<HTMLInputElement>('#dialog-demo-dismissible')!;
+  for (const trigger of document.querySelectorAll<HTMLButtonElement>('[data-dialog-demo-open]')) {
+    const dialog = document.getElementById(trigger.dataset.dialogDemoOpen!) as HTMLDialogElement;
+    trigger.addEventListener('click', () => {
+      dialog.dataset.dialogDismissible = String(dialogDismissible.checked);
+      openDialog(dialog);
+    });
+    for (const action of dialog.querySelectorAll('[data-dialog-demo-close]')) action.addEventListener('click', () => closeDialog(dialog));
+  }
+  document.querySelector('[data-dialog-demo-retry]')!.addEventListener('click', () => {
+    const failed = document.querySelector<HTMLDialogElement>('#dialog-failed')!;
+    const connection = document.querySelector<HTMLDialogElement>('#dialog-connection')!;
+    closeDialog(failed);
+    connection.dataset.dialogDismissible = String(dialogDismissible.checked);
+    openDialog(connection, { returnFocus: document.querySelector<HTMLButtonElement>('[data-dialog-demo-open="dialog-failed"]')! });
+  });
+  const available = document.querySelector<HTMLInputElement>('#your-card-available')!;
+  const selectedValue = document.querySelector<HTMLSelectElement>('#your-card-value')!;
+  const examples = ['lg', 'sm'].map(size => document.querySelector<HTMLButtonElement>(`#your-card-live-${size}`)!);
+  function renderYourCards() {
+    for (const button of examples) {
+      updateYourCard(button, { disabled: !available.checked, value: selectedValue.value as import('../components/card-artwork/geometry').NumericInput || null });
+      if (button.disabled) {
+        button.setAttribute('aria-expanded', 'false');
+        document.getElementById(button.getAttribute('aria-controls')!)!.hidden = true;
+      }
+    }
+  }
+  available.addEventListener('change', renderYourCards);
+  selectedValue.addEventListener('change', renderYourCards);
+  document.querySelector('#your-card-clear')!.addEventListener('click', () => { selectedValue.value = ''; renderYourCards(); });
+  for (const button of examples) button.addEventListener('click', () => {
+    const open = button.getAttribute('aria-expanded') !== 'true';
+    button.setAttribute('aria-expanded', String(open));
+    document.getElementById(button.getAttribute('aria-controls')!)!.hidden = !open;
+  });
+  // Showcase presentation only. Production room events remain application-owned.
+  const avatarExamples = [...document.querySelectorAll<HTMLElement>('.avatar-motion-grid [data-avatar]')];
+  const voteButton = document.querySelector<HTMLButtonElement>('#avatar-demo-vote')!;
+  const estimate = document.querySelector<HTMLSelectElement>('#avatar-demo-value')!;
+  let avatarRound = 0;
+  let demoVoted = false;
+  const revealPresentations = () => avatarExamples.map(element => ({
+    element,
+    presentation: {
+      revealed: true,
+      voted: demoVoted && !element.hasAttribute('data-avatar-demo-nonvoter'),
+      value: [estimate.value, '13', '34', '5'][Number(element.dataset.avatarDemoIndex ?? 0)] as import('../components/card-artwork/geometry').NumericInput,
+    },
+  }));
+  voteButton.addEventListener('click', () => {
+    demoVoted = true;
+    updateAvatars(avatarExamples.map(element => ({element, presentation: {voted: !element.hasAttribute('data-avatar-demo-nonvoter')}})),
+      {motion: 'vote', eventKey: `showcase-${avatarRound}-vote`});
+  });
+  document.querySelector('#avatar-demo-reveal')!.addEventListener('click', () => {
+    updateAvatars(revealPresentations(), {motion: 'reveal', eventKey: `showcase-${avatarRound}-reveal`});
+    voteButton.disabled = true;
+  });
+  document.querySelector('#avatar-demo-reset')!.addEventListener('click', () => {
+    avatarRound++; demoVoted = false; voteButton.disabled = false;
+    updateAvatars(avatarExamples.map(element => ({element, presentation: {voted: false, revealed: false, value: null}})), {motion: 'none'});
+  });
+  for (const demo of document.querySelectorAll<HTMLElement>('[data-deck-demo]')) {
+    const trigger = demo.querySelector<HTMLButtonElement>('.pp-your-card__button')!;
+    const deck = demo.querySelector<HTMLElement>('[data-voting-deck]')!;
+    const settings = {trigger, focusOnOpen: true};
+    const showDeck = (open: boolean) => {
+      if (open) updateYourCard(trigger, {disabled:false});
+      void updateVotingDeck(deck, {open}, settings);
+    };
+    demo.querySelector('[data-deck-action="start"]')!.addEventListener('click', () => showDeck(true));
+    trigger.addEventListener('click', () => showDeck(deck.dataset.deckOpen !== 'true'));
+    demo.querySelector('[data-deck-action="open"]')!.addEventListener('click', () => showDeck(true));
+    demo.querySelector('[data-deck-action="close"]')!.addEventListener('click', () => showDeck(false));
+    demo.querySelector('[data-deck-action="clear"]')!.addEventListener('click', () => {
+      updateYourCard(trigger, {value:null});void updateVotingDeck(deck, {selectedValue:null}, settings);
+    });
+    deck.addEventListener('click', event => {
+      const button = (event.target as Element).closest<HTMLButtonElement>('button[data-card]');
+      if (!button || button.disabled || deck.inert) return;
+      const value = button.dataset.card as import('../components/card-artwork/geometry').NumericInput;
+      updateYourCard(trigger, {value});void updateVotingDeck(deck, {selectedValue:value,open:false}, settings);
+    });
+    deck.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {event.preventDefault();showDeck(false);}
+    });
+  }
+</script>

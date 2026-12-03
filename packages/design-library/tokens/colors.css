@@ -1,0 +1,28 @@
+:root {
+  /* Primary */
+  --color-primary-subtle: #EFECFF;
+  --color-primary-empty: #EEEDF8;
+  --color-primary-light: #A798FD;
+  --color-primary-main: #9381FF;
+
+  /* Background */
+  --color-background-cards: #FFFFFF;
+  --color-background-main: #FCFDFD;
+  --color-background-disabled: #FAFAFA;
+
+  /* Text */
+  --color-text-primary: #201A40;
+  --color-text-secondary: #62626A;
+  --color-text-disabled: #73699B;
+
+  /* Border */
+  --color-border-subtle: #D4D2D4;
+  --color-border-cards: #C6BFE9;
+  --color-border-disabled: #AAA3CD;
+  --color-border-pill: #9689D6;
+
+  /* Error */
+  --color-error-text: #B43131;
+  --color-error-border: #D35D5D;
+  --color-error-background: #F8E7E7;
+}

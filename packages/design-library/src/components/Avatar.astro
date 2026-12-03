@@ -1,0 +1,133 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { resolveAvatar, type AvatarPresentation } from './avatar';
+import crownLg from './avatar/crown-lg.png?url&no-inline';
+import crownSm from './avatar/crown-sm.png?url&no-inline';
+import '../../tokens/index.css';
+
+interface Props extends HTMLAttributes<'div'>, AvatarPresentation {}
+const { name, initial, size, host, currentUser, voted, revealed, value,
+  class: className, 'class:list': classList, role = 'img',
+  'aria-label': accessibleLabel, 'aria-hidden': ariaHidden, ...attributes } = Astro.props;
+const state = resolveAvatar({ name, initial, size, host, currentUser, voted, revealed, value });
+const small = state.size === 'sm';
+const crown = small ? crownSm : crownLg;
+const crownWidth = small ? 36 : 48;
+const rootAttributes: HTMLAttributes<'div'> = { ...attributes, role,
+  'aria-label': accessibleLabel ?? state.description,
+  'aria-hidden': ariaHidden ?? (state.occupied ? undefined : true) };
+---
+<div {...rootAttributes} class:list={['pp-avatar', className, classList]}
+  data-avatar data-avatar-size={state.size} data-avatar-occupied={String(state.occupied)}
+  data-avatar-host={String(state.host)} data-avatar-current-user={String(state.currentUser)}
+  data-avatar-voted={String(state.voted)} data-avatar-revealed={String(state.revealed)}
+  data-avatar-initial={initial ?? ''}
+  data-avatar-auto-label={accessibleLabel === undefined ? '' : undefined}
+  data-avatar-auto-hidden={ariaHidden === undefined ? '' : undefined}>
+  <span class="pp-avatar__portrait" data-avatar-portrait aria-hidden="true"
+    data-crown-lg={crownLg} data-crown-sm={crownSm}>
+    <span class="pp-avatar__rotor" data-avatar-rotor>
+      <span class="pp-avatar__side">
+        <span class="pp-avatar__surface">
+          <span class="pp-avatar__glyph" data-avatar-glyph>{state.glyph}</span>
+          <span class="pp-avatar__glyph" data-avatar-old-glyph hidden></span>
+        </span>
+        <span class="pp-avatar__border"></span>
+        <svg class="pp-avatar__progress" viewBox={`0 0 ${small ? 60 : 80} ${small ? 60 : 80}`} aria-hidden="true" focusable="false">
+          <circle data-avatar-progress cx={small ? 30 : 40} cy={small ? 30 : 40} r={small ? 28.5 : 38.5}
+            pathLength="1" transform={small ? 'rotate(-90 30 30)' : 'rotate(-90 40 40)'} />
+        </svg>
+      </span>
+      <span class="pp-avatar__side pp-avatar__side--back">
+        <span class="pp-avatar__surface">
+          <span class="pp-avatar__glyph" data-avatar-back-glyph>{state.glyph}</span>
+          <span class="pp-avatar__glyph" data-avatar-old-glyph hidden></span>
+        </span>
+        <span class="pp-avatar__border"></span>
+      </span>
+    </span>
+    <span class="pp-avatar__crown-frame"><img data-avatar-crown src={crown} width={crownWidth} height={crownWidth} alt="" /></span>
+  </span>
+  <span class="pp-avatar__name text-body-xs" data-avatar-name title={state.name} aria-hidden="true">{state.name}</span>
+</div>
+
+<style>
+  .pp-avatar {
+    --_avatar-diameter: 80px;
+    --_avatar-caption-width: 110px;
+    --_avatar-crown-size: 48px;
+    --_avatar-crown-top: -34px;
+    --_avatar-crown-left: 16px;
+    --_avatar-font-size: var(--text-avatar-lg-font-size);
+    display: inline-flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--spacing-8);
+    width: var(--_avatar-caption-width);
+    vertical-align: top;
+    color: var(--color-text-primary);
+  }
+  .pp-avatar[data-avatar-size='sm'] {
+    --_avatar-diameter: 60px;
+    --_avatar-caption-width: 90px;
+    --_avatar-crown-size: 36px;
+    --_avatar-crown-top: -24px;
+    --_avatar-crown-left: 12px;
+    --_avatar-font-size: var(--text-avatar-sm-font-size);
+  }
+  .pp-avatar__portrait { position: relative; display: block; flex: none; width: var(--_avatar-diameter); height: var(--_avatar-diameter); border-radius: var(--radius-3xl); }
+  .pp-avatar__rotor { position: relative; z-index: 0; display: block; width: 100%; height: 100%; transform-style: preserve-3d; transform-origin: center; }
+  .pp-avatar__side { position: absolute; inset: 0; border-radius: inherit; backface-visibility: hidden; }
+  .pp-avatar__rotor { border-radius: inherit; }
+  .pp-avatar__side--back { transform: rotateY(180deg); }
+  .pp-avatar__surface { display: grid; place-items: center; width: 100%; height: 100%; border-radius: inherit; background: var(--color-primary-subtle); }
+  .pp-avatar__glyph {
+    grid-area: 1 / 1;
+    font-style: normal;
+    font-family: var(--text-avatar-lg-font-family);
+    font-size: var(--_avatar-font-size);
+    font-weight: var(--text-avatar-lg-font-weight);
+    line-height: var(--text-avatar-lg-line-height);
+    letter-spacing: var(--text-avatar-lg-letter-spacing);
+    text-align: center;
+  }
+  .pp-avatar__border { position: absolute; inset: 0; box-sizing: border-box; border: 3px solid var(--color-primary-main); border-radius: inherit; visibility: hidden; pointer-events: none; }
+  .pp-avatar[data-avatar-voted='true'] .pp-avatar__border { visibility: visible; }
+  .pp-avatar__progress { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; visibility: hidden; pointer-events: none; }
+  .pp-avatar__progress circle { fill: none; stroke: var(--color-primary-main); stroke-width: 3px; stroke-linecap: butt; stroke-dasharray: 1; stroke-dashoffset: 0; }
+  .pp-avatar[data-avatar-motion='vote'] .pp-avatar__border { visibility: hidden; }
+  .pp-avatar[data-avatar-motion='vote'] .pp-avatar__progress { visibility: visible; }
+  .pp-avatar__glyph[hidden] { display: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .pp-avatar__rotor { transform: none !important; }
+    .pp-avatar__progress { visibility: hidden !important; }
+    .pp-avatar[data-avatar-voted='true'] .pp-avatar__border { visibility: visible; }
+    .pp-avatar [data-avatar-old-glyph] { display: none !important; }
+    .pp-avatar [data-avatar-glyph], .pp-avatar [data-avatar-back-glyph] { opacity: 1 !important; }
+  }
+  .pp-avatar[data-avatar-current-user='true'] .pp-avatar__surface { background: var(--color-primary-main); color: var(--color-background-main); }
+  .pp-avatar[data-avatar-occupied='false'] .pp-avatar__surface { background: var(--color-primary-empty); }
+  .pp-avatar__crown-frame { position: absolute; z-index: 1; top: var(--_avatar-crown-top); left: var(--_avatar-crown-left); width: var(--_avatar-crown-size); height: var(--_avatar-crown-size); visibility: hidden; pointer-events: none; }
+  .pp-avatar[data-avatar-host='true'] .pp-avatar__crown-frame { visibility: visible; }
+  /* Figma shadow: x0/y4, blur radius 4px (Gaussian sigma 2), black 25%.
+   * Shared by every host crown, applied once to the PNG alpha silhouette. */
+  .pp-avatar__crown-frame img { position: absolute; display: block; max-width: none; left: 0; top: 0; background: transparent; filter: drop-shadow(0 4px 2px rgb(0 0 0 / 0.25)); }
+  .pp-avatar__name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    width: 100%;
+    max-width: var(--_avatar-caption-width);
+    height: 36px;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    text-align: center;
+    color: var(--color-text-primary);
+  }
+  .pp-avatar[data-avatar-occupied='false'] .pp-avatar__name { visibility: hidden; }
+  .pp-avatar[hidden] { display: none; }
+</style>

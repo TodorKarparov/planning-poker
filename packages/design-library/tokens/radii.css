@@ -1,0 +1,11 @@
+:root {
+  /* Figma names and values from Documentation — Effects. */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 20px;
+  --radius-xl: 30px;
+  --radius-2xl: 64px;
+  --radius-3xl: 100px;
+  --radius-full: 9999px;
+}
