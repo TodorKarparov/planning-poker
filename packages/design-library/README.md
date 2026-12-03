@@ -2,8 +2,8 @@
 
 A private Astro UI workspace containing 12 reusable components, shared tokens,
 and optional native browser presentation helpers. The application continues to
-own room state, validation, networking, voting, and navigation. Application
-integration has not started; adding this workspace does not change its UI.
+own room state, validation, networking, voting, and navigation. The application now consumes these components through the public package exports.
+See the root README for integration checks and visual-review limits.
 
 ## Start here
 
