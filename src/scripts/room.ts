@@ -152,7 +152,7 @@ function render(next: Snapshot) {
   el('summary-status').textContent = el('summary-text').textContent;
   el('results').hidden = true;
   el('table-icon').hidden = !(host && next.phase === 'waiting' && total === 1);
-  el<HTMLImageElement>('table-art').src = '/assets/invite-icon.png';
+  el<HTMLImageElement>('table-art').src = '/assets/invite-icon.svg';
   if (result) {
     if (result.consensus !== null) {
       el('summary-text').textContent = `Everyone voted ${result.consensus}!`;
@@ -297,8 +297,12 @@ async function resume() {
 }
 function showShare(open: boolean) {
   el('share').hidden = !open; el('invite').setAttribute('aria-expanded', String(open));
-  if (open) el<HTMLInputElement>('link').focus();
-  else el('invite').focus();
+  if (open) {
+    const input = el<HTMLInputElement>('link');
+    input.setSelectionRange(0, 0);
+    input.scrollLeft = 0;
+    el('share').querySelector<HTMLButtonElement>('[data-copy]')!.focus();
+  } else el('invite').focus();
 }
 el('invite').onclick = () => showShare(el('share').hidden);
 el('close-share').onclick = () => showShare(false);

@@ -12,7 +12,8 @@ import LoadingSpinner from 'planning-poker-design-library/components/LoadingSpin
 ---
 <Layout title="Room">
   <header id="room-header" hidden>
-    <a class="welcome-team" href="/"><span class="team-avatar" aria-hidden="true"><img src="/assets/team-panda.png" width="25" height="25" alt=""/></span><span>Welcome,<br/><strong id="team-name">Sprint Wizards</strong></span></a>
+    <button class="welcome-team" popovertarget="room-menu" aria-label="Room options"><span class="team-avatar" aria-hidden="true">🐼</span><span>Welcome,<br/><strong id="team-name">Sprint Wizards</strong></span></button>
+    <div id="room-menu" popover><a href="/">Leave room</a></div>
     <p id="connection" role="status">Connecting…</p>
     <Button size="sm" id="invite" variant="secondary" aria-expanded="false" aria-controls="share">Invite people</Button>
   </header>
@@ -30,7 +31,7 @@ import LoadingSpinner from 'planning-poker-design-library/components/LoadingSpin
       <div class="table-layout">
         <ul id="participants" aria-label="Participants">{Array.from({length:8}, (_, i) => <li aria-hidden="true" data-seat={i}><Avatar /></li>)}</ul>
         <section class="table" aria-label="Round controls">
-          <span id="table-icon" class="table-icon" aria-hidden="true" hidden><img id="table-art" src="/assets/invite-icon.png" width="56" height="56" alt=""/></span>
+          <span id="table-icon" class="table-icon" aria-hidden="true" hidden><img id="table-art" src="/assets/invite-icon.svg" width="56" height="56" alt=""/></span>
           <h1 id="summary" tabindex="-1"><span id="summary-text">Invite your team</span><InformationPill id="summary-pill" hidden><span id="summary-status"></span></InformationPill></h1>
           <p id="timer" role="timer" aria-label="Voting time remaining" hidden>5:00</p>
           <p id="round" class="muted"></p>

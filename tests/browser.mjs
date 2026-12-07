@@ -198,3 +198,90 @@ test('form errors keep InlineAlert structure and permit retry', async () => {
     assert.equal(await page.locator('button[type=submit]').filter({ hasText: 'Create room' }).isEnabled(), true);
   } finally { await browser.close(); }
 });
+
+test('PR feedback: grouped invite fields, stable copy buttons, room menu and balanced spacing', { timeout: 60000 }, async () => {
+  await mkdir(output, { recursive: true });
+  const browser = await chromium.launch();
+  try {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, permissions: ['clipboard-read', 'clipboard-write'] });
+    const page = await context.newPage();
+    await page.goto(base);
+    await page.locator('#show-create').click();
+    await page.locator('#name').fill('Curious Capybara');
+    assert.equal(await page.locator('#name-label').evaluate(el => getComputedStyle(el).fontWeight), '400');
+    await page.locator('button[type=submit]').filter({ hasText: 'Create room' }).click();
+    await page.locator('#game').waitFor({ state: 'visible' });
+    const roomUrl = page.url();
+    assert.match(await page.locator('#table-art').getAttribute('src'), /\.svg$/);
+    assert.equal(await page.locator('#summary').evaluate(el => getComputedStyle(el).fontWeight), '400');
+    for (const [width, height] of [[1440,900], [1280,720], [1366,768], [1180,820], [1024,768], [1440,800], [1600,1000], [1920,1080]]) {
+      await page.setViewportSize({ width, height });
+      await capture(page, `feedback-room-${width}-${height}`);
+      const card = await own(page).boundingBox();
+      const invite = await page.locator('#invite').boundingBox();
+      assert.equal(invite.y, 32, '32px above header controls');
+      assert.equal(height - card.y - card.height, 32, '32px below own card even on tall screens');
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const [id, border] of [['table-link', 'rgb(198, 191, 233)'], ['link', 'rgb(212, 210, 212)']]) {
+      if (id === 'link') {
+        await page.locator('#invite').click();
+        assert.equal(await page.locator('#link').evaluate(el => el.scrollLeft), 0, 'opening shows the start of the URL');
+        assert.equal(await page.locator('#share .link-bar').evaluate(el => getComputedStyle(el).outlineStyle), 'none', 'opening does not focus the text field');
+        assert.equal(await page.locator('[data-copy="link"]').evaluate(el => el === document.activeElement), true, 'copy is immediately keyboard accessible');
+      }
+      const input = page.locator(`#${id}`);
+      const group = input.locator('..');
+      const button = page.locator(`[data-copy="${id}"]`);
+      await input.blur();
+      const style = await group.evaluate(el => {
+        const groupStyle = getComputedStyle(el), buttonStyle = getComputedStyle(el.querySelector('button'));
+        return { border: groupStyle.borderColor, borderWidth: groupStyle.borderWidth, radius: groupStyle.borderRadius, buttonRadius: buttonStyle.borderRadius };
+      });
+      assert.equal(style.border, border);
+      assert.equal(style.borderWidth, '1px');
+      assert.equal(style.radius, style.buttonRadius);
+      const before = await button.boundingBox();
+      if (id === 'link') {
+        const panel = await page.locator('#share').boundingBox();
+        const field = await group.boundingBox();
+        assert.equal(panel.height, 134, 'reference dropdown height');
+        assert.equal(field.x - panel.x, 24);
+        assert.equal(field.y - panel.y, 56);
+        assert.equal(field.width, 456);
+        assert.equal(field.height, 54);
+        assert.equal(before.width, 134, 'reference copy button width');
+        assert.equal(before.x + before.width, field.x + field.width, 'button ends flush with the field');
+      }
+      await capture(page, `feedback-${id}-default`);
+      await page.locator(id === 'link' ? '#share' : '.table').screenshot({ path: `${output}/feedback-${id}-detail.png` });
+      await input.focus();
+      assert.equal(await input.evaluate(el => getComputedStyle(el).outlineStyle), 'none');
+      assert.equal(await group.evaluate(el => getComputedStyle(el).borderColor), border, 'border stays around the whole group on focus');
+      assert.equal(await group.evaluate(el => getComputedStyle(el).outlineStyle), 'solid', 'keyboard focus remains visible around the group');
+      await capture(page, `feedback-${id}-focus`);
+      await button.click();
+      await page.waitForFunction(id => document.querySelector(`[data-copy="${id}"]`).textContent === 'Copied!', id);
+      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), roomUrl);
+      assert.deepEqual(await button.boundingBox(), before, 'copy confirmation does not move or resize the button');
+      await capture(page, `feedback-${id}-copied`);
+    }
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#share').isVisible(), false);
+    await page.locator('.welcome-team').click();
+    assert.equal(page.url(), roomUrl, 'room identity no longer navigates away');
+    assert.equal(await page.locator('#room-menu').isVisible(), true);
+    await capture(page, 'feedback-room-menu');
+    await page.locator('#summary').click();
+    assert.equal(await page.locator('#room-menu').isVisible(), false, 'outside click dismisses room options');
+    await page.locator('.welcome-team').focus();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('.welcome-team').evaluate(el => el === document.activeElement), true, 'Escape restores trigger focus');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Tab');
+    assert.equal(await page.locator('#room-menu a').evaluate(el => el === document.activeElement), true);
+    await page.keyboard.press('Enter');
+    await page.waitForURL(`${base}/`);
+  } finally { await browser.close(); }
+});
