@@ -1,13 +1,22 @@
 ---
-interface Props { title: string; action: string; defaultName?: string; cancel?: string }
-const { title, action, defaultName = 'Curious Capybara', cancel = 'Go to homepage' } = Astro.props;
+import Button from 'planning-poker-design-library/components/Button.astro';
+import TextField from 'planning-poker-design-library/components/TextField.astro';
+import InlineAlert from 'planning-poker-design-library/components/InlineAlert.astro';
+interface Props { title: string; action: string; cancel?: string }
+const { title, action, cancel = 'Go to homepage' } = Astro.props;
 ---
 <form id="name-form" class="entry-card" novalidate>
-  <h1>{title}</h1>
-  <label id="name-label" for="name">Your name</label>
-  <input id="name" name="name" autocomplete="nickname" required value={defaultName} data-name aria-describedby="name-error" />
-  <p id="name-error" class="form-error" role="alert"></p>
-  <slot />
-  <p id="form-error" class="form-error" role="alert"></p>
-  <div class="actions"><a class="button secondary" href="/">{cancel}</a><button type="submit">{action}</button></div>
+  <h1 class="text-display-welcome">{title}</h1>
+  <div class="form-fields">
+    <TextField id="name" label="Your name" name="name" autocomplete="nickname" required data-name />
+    <slot />
+    <InlineAlert id="form-error" title="" role="alert" hidden />
+  </div>
+  <div class="actions"><Button size="sm" variant="secondary" href="/">{cancel}</Button><Button size="sm" type="submit">{action}</Button></div>
 </form>
+<script>
+  import { randomAnimalName } from '../scripts/forms';
+  const input = document.querySelector<HTMLInputElement>('#name-form #name')!;
+  // Generate in the browser so the static build does not give everyone the same name.
+  if (!input.value) input.value = randomAnimalName();
+</script>

@@ -16,22 +16,27 @@ export function initializeDialog(dialog: HTMLDialogElement): void {
   const state: DialogState = { returnFocus: null, backdropPress: false };
   states.set(dialog, state);
   const dismissible = () => dialog.dataset.dialogDismissible !== 'false';
-  const outside = (event: MouseEvent) => {
-    const rect = dialog.getBoundingClientRect();
-    return event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom;
-  };
+  const syncDismissal = () => dialog.setAttribute('closedby', dismissible() ? 'any' : 'none');
+  syncDismissal();
+  new MutationObserver(syncDismissal).observe(dialog, { attributes: true, attributeFilter: ['data-dialog-dismissible'] });
   dialog.addEventListener('cancel', event => { if (!dismissible()) event.preventDefault(); });
-  dialog.addEventListener('pointerdown', event => {
-    state.backdropPress = event.target === dialog && outside(event);
-  });
-  dialog.addEventListener('pointercancel', () => { state.backdropPress = false; });
-  dialog.addEventListener('click', event => {
-    const dismiss = state.backdropPress && event.target === dialog && outside(event);
-    state.backdropPress = false;
-    if (!dismiss || !dismissible() || !dialog.matches(':modal')) return;
-    // Let the application cancel backdrop dismissal just as it can cancel Escape.
-    if (dialog.dispatchEvent(new Event('cancel', { cancelable: true }))) dialog.close();
-  });
+  if (!('closedBy' in HTMLDialogElement.prototype)) {
+    const outside = (event: MouseEvent) => {
+      const rect = dialog.getBoundingClientRect();
+      return event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom;
+    };
+    dialog.addEventListener('pointerdown', event => {
+      state.backdropPress = event.target === dialog && outside(event);
+    });
+    dialog.addEventListener('pointercancel', () => { state.backdropPress = false; });
+    dialog.addEventListener('click', event => {
+      const dismiss = state.backdropPress && event.target === dialog && outside(event);
+      state.backdropPress = false;
+      if (!dismiss || !dismissible() || !dialog.matches(':modal')) return;
+      // Older browsers must still let applications cancel backdrop dismissal.
+      if (dialog.dispatchEvent(new Event('cancel', { cancelable: true }))) dialog.close();
+    });
+  }
   dialog.addEventListener('close', () => {
     if (dialog.open) return; // An earlier queued close must not steal focus after reopening.
     state.backdropPress = false;
