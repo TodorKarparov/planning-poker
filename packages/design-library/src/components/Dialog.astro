@@ -21,7 +21,7 @@ delete nativeAttributes.open;
 
 <dialog {...nativeAttributes} id={id} class:list={['pp-dialog', className, classList]}
   data-pp-dialog data-dialog-dismissible={String(dismissible)} data-dialog-initial-focus={initialFocus}
-  closedby="closerequest">
+  closedby={dismissible ? 'any' : 'none'}>
   <slot />
 </dialog>
 
@@ -41,7 +41,10 @@ delete nativeAttributes.open;
     color: inherit;
     overflow: auto;
   }
+  .pp-dialog:modal { overscroll-behavior: contain; }
   .pp-dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
     background: color-mix(in srgb, var(--color-primary-main) 30%, transparent);
     -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);

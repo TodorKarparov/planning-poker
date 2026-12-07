@@ -72,9 +72,12 @@ after(async () => {
   if (server) await new Promise(done => server.close(done));
   if (fixture) await rm(fixture, { recursive: true, force: true });
 });
-async function newPage(options = {}) {
+async function newPage({ legacyDismissal = false, ...options } = {}) {
   const page = await browser.newPage({ viewport: { width: 1500, height: 900 }, ...options });
+  if (legacyDismissal) await page.addInitScript(() => { delete HTMLDialogElement.prototype.closedBy; });
   await page.goto(base, { waitUntil: 'networkidle' });
+  // Disable Chromium's native light dismissal to exercise the unsupported-browser path alone.
+  if (legacyDismissal) await page.locator('dialog').evaluateAll(dialogs => dialogs.forEach(dialog => dialog.removeAttribute('closedby')));
   await page.evaluate(() => document.fonts.ready);
   return page;
 }
@@ -128,8 +131,8 @@ test('initial focus reads the heading, stays inside the native modal and restore
  }finally{await page.close();}
 });
 
-test('Escape and real backdrop clicks honor dismissible and cancellable cancel events; content and drags do not dismiss',async()=>{
- const page=await newPage();
+for (const legacyDismissal of [false, true]) test(`Escape and backdrop clicks honor cancellation without dismissing content or drags (${legacyDismissal ? 'fallback' : 'native'})`,async()=>{
+ const page=await newPage({legacyDismissal});
  try {
   await page.locator('#show').click();await page.locator('#connection-panel-title').click();
   assert.equal(await page.locator('#connection').evaluate(n=>n.open),true);
@@ -145,6 +148,36 @@ test('Escape and real backdrop clicks honor dismissible and cancellable cancel e
   await page.locator('#connection').evaluate(n=>n.addEventListener('cancel',e=>e.preventDefault(),{once:true}));
   await page.mouse.click(5,5);assert.equal(await page.locator('#connection').evaluate(n=>n.open),true);
   await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.querySelector('#connection').open);
+ }finally{await page.close();}
+});
+
+test('live dismissal changes update native behavior without reopening the modal',async()=>{
+ const page=await newPage();
+ try {
+  await open(page,'failed');
+  await page.locator('#failed').evaluate(n=>{n.dataset.dialogDismissible='true';});
+  await page.waitForFunction(()=>document.querySelector('#failed').closedBy==='any');
+  await page.mouse.click(5,5);await page.waitForFunction(()=>!document.querySelector('#failed').open);
+  await open(page);
+  await page.locator('#connection').evaluate(n=>{n.dataset.dialogDismissible='false';});
+  await page.waitForFunction(()=>document.querySelector('#connection').closedBy==='none');
+  await page.keyboard.press('Escape');await page.keyboard.press('Escape');await page.mouse.click(5,5);
+  assert.equal(await page.locator('#connection').evaluate(n=>n.open),true);
+  await page.locator('#leave').click();await page.waitForFunction(()=>!document.querySelector('#connection').open);
+ }finally{await page.close();}
+});
+
+test('scrolling a modal or its backdrop does not move the underlying page',async()=>{
+ const page=await newPage({viewport:{width:800,height:400}});
+ try {
+  await page.evaluate(()=>{document.body.style.height='3000px';});
+  await open(page,'long');
+  await page.mouse.move(400,200);await page.mouse.wheel(0,2000);
+  await page.waitForFunction(()=>{const d=document.querySelector('#long');return d.scrollTop>0;});
+  await page.mouse.wheel(0,1000);
+  await page.mouse.move(5,5);await page.mouse.wheel(0,1000);
+  await page.waitForTimeout(100);
+  assert.equal(await page.evaluate(()=>scrollY),0);
  }finally{await page.close();}
 });
 
