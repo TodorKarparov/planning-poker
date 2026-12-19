@@ -7,3 +7,7 @@ dist/
 .DS_Store
 *.log
 *.tsbuildinfo
+
+/crown.svg
+/panda.svg
+/party-face.svg
