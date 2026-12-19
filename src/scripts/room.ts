@@ -151,13 +151,11 @@ function render(next: Snapshot) {
   el('summary-text').hidden = pill;
   el('summary-status').textContent = el('summary-text').textContent;
   el('results').hidden = true;
-  el('table-icon').hidden = !(host && next.phase === 'waiting' && total === 1);
-  el<HTMLImageElement>('table-art').src = '/assets/invite-icon.svg';
+  el('table-art').hidden = !(host && next.phase === 'waiting' && total === 1);
+  el('consensus-icon').hidden = result?.consensus == null;
   if (result) {
     if (result.consensus !== null) {
       el('summary-text').textContent = `Everyone voted ${result.consensus}!`;
-      el('table-icon').hidden = false;
-      el<HTMLImageElement>('table-art').src = '/assets/consensus.png';
       if (reveal) celebrate();
     } else if (result.count) {
       el('summary-text').textContent = 'Let’s discuss the estimates';

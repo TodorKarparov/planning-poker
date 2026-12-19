@@ -68,7 +68,7 @@ and lockfile changes. Its temporary project/archive/cache are removed afterward.
 
 The test verifies all 12 component exports, both token import forms, and all four
 browser helper modules. Chrome checks styles, actual font loading (including
-Alumni Sans), external SVG card borders, crown PNGs, the spinner mask, native form
+Alumni Sans), external SVG card borders, the crown SVG, the spinner mask, native form
 and keyboard behavior, zero/multi-digit presentation updates, and modal focus
 restoration. A `/consumer/` deployment base also exercises generated asset URLs.
 Private source paths remain blocked and showcase files remain absent from the

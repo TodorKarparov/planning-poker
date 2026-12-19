@@ -67,7 +67,7 @@ The five-minute countdown is based on the server's persisted round start time. I
 
 Revealed unanimous votes show a consensus message and a short CSS confetti animation (disabled for reduced-motion preferences). Mixed votes show their average and percentage distribution. Percentages use submitted votes; participants who did not vote remain visible and do not contribute to the average. A no-vote round has its own message. Results never inspect private server state: they use only revealed snapshots.
 
-The default deck is `0, 1, 2, 3, 5, 8, 13, 21, 34`. The application imports all UI components and tokens through the `planning-poker-design-library` workspace’s public exports. Cards, avatars, deck motion, dialogs and loading artwork use the library’s presentation helpers; room state and networking remain application-owned. Existing home decorations, team/invite/consensus icons and the disabled Memes preview remain application assets.
+The default deck is `0, 1, 2, 3, 5, 8, 13, 21, 34`. The application imports all UI components and tokens through the `planning-poker-design-library` workspace’s public exports. Cards, avatars, deck motion, dialogs and loading artwork use the library’s presentation helpers; room state and networking remain application-owned. The panda (including the favicon), party face and host crown use local SVGs generated with QuiverAI from the Figma emoji.
 
 Poppins, Lobster, Alfa Slab One and Alumni Sans load once through the library’s Google Fonts stylesheet. Self-hosting remains a deployment follow-up. Approved library colors are preserved, including its documented contrast concerns; this migration does not establish accessibility compliance.
 
@@ -101,7 +101,7 @@ The compatibility date is `2026-07-15`, supported by the runtime bundled with th
 
 ## Verification status in this workspace
 
-Component-library integration is validated with the application type check, build, 15 unit tests and the live HTTP/WebSocket suite. Library validation includes its check/build, 41 component tests, 83 browser tests and three packed-consumer tests.
+Component-library integration is validated with the application type check, build, 15 unit tests and the live HTTP/WebSocket suite. Library validation includes its check/build, 39 component tests, 86 browser tests and three packed-consumer tests.
 
 `npm run test:browser` uses Chromium and two independent browser contexts against local Wrangler. It covers create/join validation, all nine votes, fixed YourCard geometry, repeated snapshots, reveal/next round, keyboard selection, offline recovery, modal dismissal blocking, focus restoration, saved-vote reload, full-room handling and desktop/tablet layout. Screenshots are saved to `/tmp/planning-poker-visual` (override with `POKER_SCREENSHOTS`); the server defaults to `http://127.0.0.1:8787` (override with `POKER_URL`).
 

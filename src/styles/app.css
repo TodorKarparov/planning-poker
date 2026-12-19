@@ -25,7 +25,8 @@ main:has(> #game:not([hidden])) { padding-bottom: 0; }
 header { height: 84px; padding: 32px 48px 0; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
 .welcome-team { display: flex; gap: 12px; align-items: center; text-align: left; font-size: 14px; border: 0; padding: 0; background: transparent; color: var(--ink); cursor: pointer; }
 .welcome-team strong { font-weight: 400; overflow-wrap: anywhere; }
-.team-avatar { display: grid; place-items: center; background: var(--pale); border-radius: 50%; width: 50px; height: 50px; flex: 0 0 50px; font-size: 25px; }
+.team-avatar, #consensus-icon { display: grid; border-radius: 50%; padding: 12px; flex: none; }
+.team-avatar { background: var(--pale); }
 #room-menu { inset: 94px auto auto 48px; margin: 0; padding: 8px; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-lg); background: var(--color-background-cards); box-shadow: var(--shadow-modal); }
 #room-menu a { display: block; padding: 12px 24px; border-radius: var(--radius-md); text-decoration: none; }
 #room-menu a:hover { background: var(--pale); }
@@ -62,9 +63,7 @@ header { height: 84px; padding: 32px 48px 0; display: flex; align-items: center;
 .table { background: var(--pale); border-radius: var(--radius-xl); height: 250px; padding: 16px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; position: relative; }
 .table h1 { font-size: 20px; line-height: 30px; font-weight: 400; margin: 0; }
 .table #timer { font-size: 32px; line-height: 48px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: .03em; margin: 0; }
-.table-icon { width: 56px; height: 56px; background: white; border-radius: 50%; display: grid; place-items: center; }
-.table-icon img { object-fit: contain; max-width: 100%; }
-.table-icon img[src$="consensus.png"] { width: 32px; height: 32px; }
+#consensus-icon { background: white; }
 #participants { list-style: none; margin: 0; padding: 0; }
 #participants li { position: absolute; width: 110px; text-align: center; }
 #participants li:nth-child(1) { left: 0; top: 221px; }

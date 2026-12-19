@@ -121,8 +121,6 @@ function apply(update: Prepared, startTime: number | undefined) {
   const { element, previous, next, state, options } = update;
   const existing = running.get(element);
   if (existing && (options.motion === 'none' || existing.signature !== signature(state))) existing.settle();
-  const portrait = element.querySelector<HTMLElement>('[data-avatar-portrait]')!;
-  const crown = element.querySelector<HTMLImageElement>('[data-avatar-crown]')!;
   element.dataset.avatarSize = state.size;
   for (const key of ['host', 'currentUser', 'voted', 'revealed'] as const) {
     element.setAttribute(key === 'currentUser' ? 'data-avatar-current-user' : `data-avatar-${key}`, String(state[key]));
@@ -132,9 +130,6 @@ function apply(update: Prepared, startTime: number | undefined) {
   for (const glyph of element.querySelectorAll('[data-avatar-glyph], [data-avatar-back-glyph]')) glyph.textContent = state.glyph;
   element.querySelector('[data-avatar-name]')!.textContent = state.name;
   element.querySelector('[data-avatar-name]')!.setAttribute('title', state.name);
-  crown.src = portrait.dataset[state.size === 'lg' ? 'crownLg' : 'crownSm']!;
-  crown.width = state.size === 'lg' ? 48 : 36;
-  crown.height = crown.width;
   const diameter = state.size === 'lg' ? 80 : 60;
   const progress = element.querySelector<SVGCircleElement>('[data-avatar-progress]')!;
   progress.ownerSVGElement!.setAttribute('viewBox', `0 0 ${diameter} ${diameter}`);

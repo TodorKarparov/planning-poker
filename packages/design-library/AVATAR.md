@@ -109,29 +109,11 @@ Colors reuse existing tokens without foundation changes:
   neither circle size nor text position. The circle has no CSS shadow or hover effect.
 - Circle radius: `--radius-3xl`; spacing: `--spacing-8`.
 
-The two crown PNGs are transparent **4× source exports** from the original Figma
-emoji text layers: 192 × 192px and 144 × 144px, displayed at 48 × 48px and
-36 × 36px. They were rendered directly from Figma at export scale 4, not enlarged
-from the earlier 1× PNGs. Figma's outlined SVG export produces a solid placeholder
-rectangle, not genuine crown vectors, so it is not used. Raster emoji artwork has
-a finite resolution; this is not an infinitely scalable SVG.
-
-The earlier Large ordinary-host PNG had a fully opaque white background. That
-was baked into the file, not produced by Avatar CSS. The replacement has real
-alpha transparency, including completely transparent corners and antialiased
-edges. The earlier Small PNG was transparent but only 1× resolution.
-
-**Updated shadow decision:** every host crown, including non-current-user hosts,
-now receives the existing current-user shadow treatment, as explicitly requested.
-The source Figma effect has x0/y4, blur radius 4px and black 25%; its SVG filter
-specifies Gaussian sigma 2. CSS `drop-shadow(0 4px 2px rgb(0 0 0 / 0.25))` applies
-that effect once to the PNG alpha silhouette. This is not a rectangular
-`box-shadow`. Shadows are not baked into either image, and current-user crowns
-no longer use separate shadow-bearing files. Their visible artwork and fixed
-frame dimensions, x/y positions and overlap remain unchanged.
-[Asset provenance](src/components/avatar/README.md). Names and crowns stay outside
-the surface markup that can support later motion. Provide headroom for the crown
-and shadow; the component deliberately does not clip them.
+Both sizes use the same [QuiverAI crown](src/components/avatar/README.md).
+The SVG fills the existing 48px or 36px frame. Every host receives one
+silhouette shadow via `drop-shadow(0 4px 2px rgb(0 0 0 / 0.25))`. Allow room
+for the crown and shadow above the avatar. The crown and caption stay still
+while the avatar surface rotates.
 
 ## Native updates and explicit motion
 
@@ -227,17 +209,14 @@ The showcase contains the complete 34-variant matrix, all nine revealed numeric
 values in both sizes, short/two-line/overflow/unbroken/Unicode names, room comparisons and interactive voting/reveal/reset controls for both sizes and
 all host/current-user combinations. Rendering and browser tests verify the matrix, corrected No Vote
 borders, zero, typography, colors, caption dimensions, clamping, full accessible
-names, crown exports/bounds, stable static updates and explicit motion behavior. Motion regressions verify
+names, crown artwork and bounds, stable static updates and explicit motion behavior. Motion regressions verify
 timing/easing, clockwise origin, completion, duplicate events, cancellation, zero
 and multi-digit values, edge-on glyph switching, synchronized starts and fixed
 root/portrait/crown/name frames. They also test reduced motion both initially and
-while an animation is running. PNG
-regressions inspect alpha and 4× dimensions. Browser tests check both host types
-at 100% and 200% CSS zoom on a 2× display, ensuring sufficient native pixel
-density, transparent image/frame backgrounds, and one silhouette-aware shadow.
-Browser screenshots are compared visually with the freshly retrieved Figma
-references after Poppins loads. This does not establish full screen-reader or
-accessibility compliance. The accepted same-color border remains indistinguishable
+while an animation is running. Browser tests render the SVG for both host types
+at 100% and 200% CSS zoom on a 2× display. They check transparent corners,
+antialiased edges, frame dimensions and the shared shadow. These checks do
+not establish full screen-reader or accessibility compliance. The accepted same-color border remains indistinguishable
 on the current-user surface; purple against the subtle face is about 2.65:1.
 
 ```sh

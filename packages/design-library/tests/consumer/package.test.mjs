@@ -99,7 +99,7 @@ test('packed public exports build in an independent Astro consumer without showc
   assert.doesNotMatch(html, /ShowcaseLayout|showcase\.astro|\/src\/components\//);
 });
 
-test('public styles, all four fonts and packaged SVG/PNG assets load at a deployment base path', async () => {
+test('public styles, all four fonts and packaged SVG assets load at a deployment base path', async () => {
   const { page, errors } = await newPage();
   try {
     const fonts = await page.evaluate(async () => {
@@ -148,7 +148,9 @@ test('public styles, all four fonts and packaged SVG/PNG assets load at a deploy
     assert.match(result.centerFont, /Alfa Slab One/); assert.match(result.cornerFont, /Alumni Sans/);
     assert.equal(result.sources.length, 9); assert.ok(result.sources.every(source => source.startsWith('/consumer/_astro/')));
     assert.ok(result.svgLoaded.every(Boolean)); assert.equal(result.imagesLoaded, true);
-    assert.equal(result.crowns.length, 2); assert.ok(result.crowns.every(source => source.startsWith('/consumer/_astro/')));
+    assert.equal(result.crowns.length, 2);
+    assert.equal(new Set(result.crowns).size, 1);
+    assert.match(result.crowns[0], /^\/consumer\/_astro\/.*\.svg$/);
     assert.deepEqual(result.spinner.box, [48, 48]); assert.deepEqual(result.spinner.artwork, [56, 56]);
     assert.match(result.spinner.gradient, /conic-gradient/); assert.equal(result.spinner.maskLoaded, true);
     assert.deepEqual(errors, []);

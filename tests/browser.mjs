@@ -38,7 +38,7 @@ test('real host/guest flow preserves library controls, votes, recovery and respo
   const browser = await chromium.launch();
   try {
     const hostContext = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-    const guestContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+    const guestContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce', deviceScaleFactor: 2 });
     await hostContext.addInitScript(() => {
       Math.random = () => 0;
       window.roomLayout = { overflow: null, motions: [] };
@@ -108,8 +108,24 @@ test('real host/guest flow preserves library controls, votes, recovery and respo
     assert.equal(await own(host).isDisabled(), true);
     await host.waitForTimeout(1000);
     await capture(host, 'revealed-1440');
+    assert.equal(await host.locator('#consensus-icon').isVisible(), false);
+    await host.locator('#host-action').click();
+    for (const page of [host, guest]) {
+      await hand(page).locator('button[data-card="3"]').click();
+      await page.waitForFunction(() => document.querySelector('#own').value === '3');
+    }
+    await host.locator('#host-action').click();
+    await guest.locator('#consensus-icon').waitFor();
+    const party = guest.locator('#consensus-icon img');
+    assert.equal(await party.getAttribute('src'), '/assets/consensus.svg');
+    await party.evaluate(image => image.decode());
+    assert.equal(await party.evaluate(image => getComputedStyle(image).borderRadius), '0px', 'the party hat must not be clipped');
+    assert.equal(await guest.locator('#summary-text').textContent(), 'Everyone voted 3!');
+    assert.equal(await guest.locator('#table-art').isVisible(), false);
+    await guest.locator('.table').screenshot({ path: `${output}/consensus-2x.png` });
     await host.locator('#host-action').click();
     await host.waitForFunction(() => document.querySelector('#game').dataset.phase === 'voting');
+    assert.equal(await host.locator('#consensus-icon').isVisible(), false);
     await host.waitForFunction(() => document.querySelector('#deck').dataset.deckMotion === 'opening');
     await settled(host);
     for (const value of ['0', '1', '2', '3', '5', '8', '13', '21', '34']) {
@@ -212,6 +228,8 @@ test('PR feedback: grouped invite fields, stable copy buttons, room menu and bal
     await page.locator('button[type=submit]').filter({ hasText: 'Create room' }).click();
     await page.locator('#game').waitFor({ state: 'visible' });
     const roomUrl = page.url();
+    assert.equal(await page.locator('.team-avatar img').getAttribute('src'), '/assets/team-panda.svg');
+    assert.equal(await page.locator('link[rel="icon"]').getAttribute('href'), '/assets/team-panda.svg');
     assert.match(await page.locator('#table-art').getAttribute('src'), /\.svg$/);
     assert.equal(await page.locator('#summary').evaluate(el => getComputedStyle(el).fontWeight), '400');
     for (const [width, height] of [[1440,900], [1280,720], [1366,768], [1180,820], [1024,768], [1440,800], [1600,1000], [1920,1080]]) {
