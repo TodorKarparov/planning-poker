@@ -40,13 +40,14 @@ function dialog(id) {
 }
 test('Dialog renders a closed native dialog around actual FeedbackPanel content without recreating its visual structure',()=>{
  const root=dialog('default');assert.match(root.attributes,/pp-dialog/);
- assert.equal(attribute(root.attributes,'data-dialog-dismissible'),'true');assert.equal(attribute(root.attributes,'closedby'),'closerequest');
+ assert.equal(attribute(root.attributes,'data-dialog-dismissible'),'true');assert.equal(attribute(root.attributes,'closedby'),'any');
  assert.doesNotMatch(root.attributes,/\s(?:open|role|aria-live|tabindex)(?:=|\s|$)/);
  assert.match(root.body,/pp-feedback-panel/);assert.match(root.body,/pp-loading-spinner/);assert.match(root.body,/<button[^>]*>Leave Room<\/button>/);
  assert.doesNotMatch(dialog('no-ssr-open').attributes,/\sopen(?:=|\s|$)/);
 });
 test('Dialog preserves native IDs, classes, ARIA, data and initial-focus configuration',()=>{
  const attrs=dialog('custom').attributes;
+ assert.equal(attribute(attrs,'closedby'),'none');
  for(const [key,value]of Object.entries({'data-dialog-dismissible':'false','data-dialog-initial-focus':'retry','data-state':'failed','aria-labelledby':'failure-title','aria-describedby':'failure-copy','aria-label':'Failure'})) assert.equal(attribute(attrs,key),value);
  for(const c of ['pp-dialog','custom','extra']) assert.ok(attribute(attrs,'class').split(/\s+/).includes(c));
  assert.match(attrs,/\shidden(?:\s|=|$)/);

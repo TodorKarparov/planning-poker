@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { results } from '../src/scripts/results.ts';
 import { inviteId } from '../src/scripts/invite.ts';
-import { nameError } from '../src/scripts/forms.ts';
+import { nameError, randomAnimalName } from '../src/scripts/forms.ts';
 import { post } from '../src/scripts/http.ts';
 import { snapshot, type Room } from '../worker/state.ts';
 const room = (): Room => ({ hostId: 'h', roundId: 'r', phase: 'revealed', teamName: 'Team', startedAt: 1, revealedAt: 2, expiresAt: 3,
@@ -43,6 +43,16 @@ test('inline name validation matches server limits and optional team names', () 
   assert.equal(nameError(' x '), '');
   assert.equal(nameError('x'.repeat(40)), '');
   assert.match(nameError('x'.repeat(41), true), /40 characters/);
+});
+test('animal name suggestions use fresh random choices and fit name validation', t => {
+  const random = t.mock.method(Math, 'random', () => 0);
+  const first = randomAnimalName();
+  assert.equal(first, 'Brave Badger');
+  random.mock.mockImplementation(() => 1 - Number.EPSILON);
+  const last = randomAnimalName();
+  assert.equal(last, 'Witty Wombat');
+  assert.equal(nameError(first), '');
+  assert.equal(nameError(last), '');
 });
 test('HTTP failures provide recovery copy and preserve membership status', async t => {
   const fetch = t.mock.method(globalThis, 'fetch', async () => { throw new TypeError('Failed to fetch'); });

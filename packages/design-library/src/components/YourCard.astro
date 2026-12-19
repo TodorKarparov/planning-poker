@@ -18,18 +18,19 @@ const { value = null, size = 'lg', disabled = true, label = 'Your card',
 const selected = value !== null && value !== undefined;
 if (selected && !numericValues.includes(String(value) as typeof numericValues[number])) throw new RangeError(`Unsupported card value: ${value}`);
 const hintId = `${id}-hint`;
+const showHint = disabled && hint.trim() !== '';
 const baseDescription = describedBy?.trim() ?? '';
 const buttonAttributes: HTMLAttributes<'button'> = {
   ...attributes, id, type, disabled, value: selected ? String(value) : undefined,
   'aria-label': accessibleLabel ?? yourCardLabel(label, value, Boolean(disabled)),
   'aria-expanded': expanded,
-  'aria-describedby': [...new Set([baseDescription, disabled && hint ? hintId : ''].join(' ').split(/\s+/).filter(Boolean))].join(' ') || undefined,
+  'aria-describedby': [...new Set([baseDescription, showHint ? hintId : ''].join(' ').split(/\s+/).filter(Boolean))].join(' ') || undefined,
 };
 ---
 <div class:list={['pp-your-card', { 'pp-your-card--sm': size === 'sm' }]} data-your-card>
   <div class="pp-your-card__header">
     <span class="pp-your-card__label text-label-sm" data-your-card-label>{label}</span>
-    <span id={hintId} class="pp-your-card__hint text-body-xs" data-your-card-hint aria-hidden={disabled ? 'false' : 'true'}>{hint}</span>
+    <span id={hintId} class="pp-your-card__hint text-body-xs" data-your-card-hint aria-hidden={showHint ? 'false' : 'true'}>{hint}</span>
   </div>
   <button {...buttonAttributes} class:list={['pp-your-card__button', className, classList]}
     data-your-card-value={selected ? String(value) : ''}
@@ -74,8 +75,8 @@ const buttonAttributes: HTMLAttributes<'button'> = {
   }
   .pp-your-card__label { color: var(--color-text-primary); transition: transform 200ms ease; }
   .pp-your-card__hint { color: var(--color-text-secondary); transition: opacity 200ms ease, visibility 0s; }
-  .pp-your-card:has(> .pp-your-card__button:enabled) .pp-your-card__label { transform: translateY(var(--_your-card-label-travel)); }
-  .pp-your-card:has(> .pp-your-card__button:enabled) .pp-your-card__hint {
+  .pp-your-card__label:has(+ .pp-your-card__hint[aria-hidden="true"]) { transform: translateY(var(--_your-card-label-travel)); }
+  .pp-your-card__hint[aria-hidden="true"] {
     opacity: 0;
     visibility: hidden;
     transition: opacity 200ms ease, visibility 0s 200ms;

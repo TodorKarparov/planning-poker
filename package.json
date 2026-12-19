@@ -13,12 +13,14 @@
     "deploy": "npm run build && wrangler deploy",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
     "test:local": "node tests/local.mjs",
+    "test:browser": "node --test tests/browser.mjs",
     "dev:design-library": "npm run dev --workspace=planning-poker-design-library",
     "check:design-library": "npm run check --workspace=planning-poker-design-library",
     "build:design-library": "npm run build --workspace=planning-poker-design-library"
   },
   "dependencies": {
-    "astro": "^7.4.0"
+    "astro": "^7.4.0",
+    "planning-poker-design-library": "*"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.6",

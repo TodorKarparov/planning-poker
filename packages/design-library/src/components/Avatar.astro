@@ -1,8 +1,7 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
 import { resolveAvatar, type AvatarPresentation } from './avatar';
-import crownLg from './avatar/crown-lg.png?url&no-inline';
-import crownSm from './avatar/crown-sm.png?url&no-inline';
+import crown from './avatar/crown.svg?url&no-inline';
 import '../../tokens/index.css';
 
 interface Props extends HTMLAttributes<'div'>, AvatarPresentation {}
@@ -11,8 +10,6 @@ const { name, initial, size, host, currentUser, voted, revealed, value,
   'aria-label': accessibleLabel, 'aria-hidden': ariaHidden, ...attributes } = Astro.props;
 const state = resolveAvatar({ name, initial, size, host, currentUser, voted, revealed, value });
 const small = state.size === 'sm';
-const crown = small ? crownSm : crownLg;
-const crownWidth = small ? 36 : 48;
 const rootAttributes: HTMLAttributes<'div'> = { ...attributes, role,
   'aria-label': accessibleLabel ?? state.description,
   'aria-hidden': ariaHidden ?? (state.occupied ? undefined : true) };
@@ -24,8 +21,7 @@ const rootAttributes: HTMLAttributes<'div'> = { ...attributes, role,
   data-avatar-initial={initial ?? ''}
   data-avatar-auto-label={accessibleLabel === undefined ? '' : undefined}
   data-avatar-auto-hidden={ariaHidden === undefined ? '' : undefined}>
-  <span class="pp-avatar__portrait" data-avatar-portrait aria-hidden="true"
-    data-crown-lg={crownLg} data-crown-sm={crownSm}>
+  <span class="pp-avatar__portrait" data-avatar-portrait aria-hidden="true">
     <span class="pp-avatar__rotor" data-avatar-rotor>
       <span class="pp-avatar__side">
         <span class="pp-avatar__surface">
@@ -46,7 +42,7 @@ const rootAttributes: HTMLAttributes<'div'> = { ...attributes, role,
         <span class="pp-avatar__border"></span>
       </span>
     </span>
-    <span class="pp-avatar__crown-frame"><img data-avatar-crown src={crown} width={crownWidth} height={crownWidth} alt="" /></span>
+    <span class="pp-avatar__crown-frame"><img data-avatar-crown src={crown} alt="" /></span>
   </span>
   <span class="pp-avatar__name text-body-xs" data-avatar-name title={state.name} aria-hidden="true">{state.name}</span>
 </div>
@@ -112,8 +108,8 @@ const rootAttributes: HTMLAttributes<'div'> = { ...attributes, role,
   .pp-avatar__crown-frame { position: absolute; z-index: 1; top: var(--_avatar-crown-top); left: var(--_avatar-crown-left); width: var(--_avatar-crown-size); height: var(--_avatar-crown-size); visibility: hidden; pointer-events: none; }
   .pp-avatar[data-avatar-host='true'] .pp-avatar__crown-frame { visibility: visible; }
   /* Figma shadow: x0/y4, blur radius 4px (Gaussian sigma 2), black 25%.
-   * Shared by every host crown, applied once to the PNG alpha silhouette. */
-  .pp-avatar__crown-frame img { position: absolute; display: block; max-width: none; left: 0; top: 0; background: transparent; filter: drop-shadow(0 4px 2px rgb(0 0 0 / 0.25)); }
+   * Shared by every host crown, applied once to the SVG silhouette. */
+  .pp-avatar__crown-frame img { position: absolute; display: block; width: 100%; height: 100%; max-width: none; left: 0; top: 0; background: transparent; filter: drop-shadow(0 4px 2px rgb(0 0 0 / 0.25)); }
   .pp-avatar__name {
     display: -webkit-box;
     -webkit-box-orient: vertical;

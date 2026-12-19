@@ -168,7 +168,21 @@ for (const size of ['lg','sm']) {
       assert.deepEqual(await card.boundingBox(),before);
       const root=card.locator('..');
       assert.equal(await root.locator('[data-your-card-label]').evaluate(n=>getComputedStyle(n).transitionDuration),'0s');
-      assert.equal(await root.locator('[data-your-card-hint]').evaluate(n=>getComputedStyle(n).opacity),'0');
+      const label = root.locator('[data-your-card-label]');
+      const hint = root.locator('[data-your-card-hint]');
+      assert.equal(await hint.evaluate(n=>getComputedStyle(n).opacity),'0');
+      const votingLabel = await label.boundingBox();
+      await hint.evaluate(node => node.textContent = '');
+      await update(page,size,{disabled:true});
+      assert.equal(await hint.getAttribute('aria-hidden'),'true');
+      assert.equal(await hint.isVisible(),false);
+      assert.equal(await card.getAttribute('aria-describedby'),'external');
+      assert.deepEqual(await label.boundingBox(),votingLabel);
+      assert.deepEqual(await card.boundingBox(),before);
+      await hint.evaluate(node => node.textContent = 'Reconnect');
+      await update(page,size,{disabled:true});
+      assert.equal(await hint.isVisible(),true);
+      assert.equal(await card.getAttribute('aria-describedby'),`external ${size}-hint`);
     } finally {await page.close();}
   });
 }

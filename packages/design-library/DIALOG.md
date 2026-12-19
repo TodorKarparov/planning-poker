@@ -10,7 +10,7 @@ Figma references: [connection-loss overlay](https://www.figma.com/design/zDMpG9Z
 - `initialFocus?: string`: ID of an element **inside** the dialog. Otherwise, focus goes to a usable `[autofocus]` element, then the first heading. If necessary, a heading gets `tabindex="-1"` for programmatic focus. With no suitable target, native dialog focus applies.
 - Native attributes, IDs, classes, `class:list`, and ARIA/data attributes are forwarded. A unique root ID is generated when omitted.
 - Default slot: compose FeedbackPanel with its description, indicator and actions slots. Content is not duplicated or re-styled.
-- `open` is deliberately excluded and filtered: setting this HTML attribute alone would create a non-modal dialog. Use `openDialog()` instead. `closedby` is library-controlled so browser light dismissal cannot duplicate the backdrop handler.
+- `open` is deliberately excluded and filtered: setting this HTML attribute alone would create a non-modal dialog. Use `openDialog()` instead. `closedby` is library-controlled: `any` when dismissible, `none` otherwise.
 
 ```astro
 ---
@@ -45,11 +45,11 @@ import Button from 'planning-poker-design-library/components/Button.astro';
 
 The component's small browser script attaches dismissal/close listeners idempotently. Call the exported helper to get its initial-focus and return-target behavior; calling `showModal()` directly uses the browser's own initial-focus and restoration defaults. Native modal top-layer behavior provides focus containment and makes background controls inert; no custom Tab trap or document-wide focus handlers are added. Browser chrome remains accessible.
 
-Backdrop dismissal requires both the pointer press and click to occur outside the dialog's rectangle. Content clicks, scrollbars and inside-to-outside drags do not dismiss it. A backdrop dismissal dispatches a cancellable native `cancel` event before closing; applications may prevent it, just as they may prevent Escape. Live `data-dialog-dismissible="false"` changes can update presentation without rebuilding the element. Dismissal does not run business logic or emit an invented room event.
+Browsers supporting `closedBy` handle backdrop dismissal natively. Other browsers use a pointer fallback requiring both the press and click outside the dialog's rectangle. Content clicks, scrollbars and inside-to-outside drags do not dismiss it. Both paths dispatch a cancellable `cancel` event before closing; applications may prevent it, just as they may prevent Escape. Live `data-dialog-dismissible` changes synchronize `closedby` without rebuilding the element. The cancel guard also protects non-dismissible dialogs in browsers that ignore `closedby`. Dismissal does not run business logic or emit an invented room event.
 
 ## Appearance and responsive behavior
 
-The shell is transparent, has no border, padding or shadow, and centers unchanged FeedbackPanel content at up to 545px. It reserves 16px of viewport clearance on all sides and scrolls vertically when content exceeds the available dynamic viewport height. FeedbackPanel retains ownership of its fill, radius, typography, spacing, and wrapping actions. No modal animation is added; a slotted LoadingSpinner respects reduced motion independently.
+The shell is transparent, has no border, padding or shadow, and centers unchanged FeedbackPanel content at up to 545px. It reserves 16px of viewport clearance on all sides and scrolls vertically when content exceeds the available dynamic viewport height. Modal and backdrop scroll containment progressively prevents scrolling the underlying page where supported, without removing its scrollbar. FeedbackPanel retains ownership of its fill, radius, typography, spacing, and wrapping actions. No modal animation is added; a slotted LoadingSpinner respects reduced motion independently.
 
 **Approved backdrop:** `--color-primary-main` (`#9381FF`) at **30% opacity**, with **10px background blur**. CSS `color-mix()` preserves the existing token without adding a new foundation value. Inspection found the original Figma overlay uses a darker purple; this implementation follows the explicitly approved brighter color. The opacity and blur belong to `::backdrop`, leaving foreground content opaque and sharp.
 

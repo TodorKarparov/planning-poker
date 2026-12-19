@@ -85,9 +85,9 @@ for (const size of ['lg','sm']) {
         assert.deepEqual(style.motion,['none','0s']);
         if(host) {
           const image=root.locator('[data-avatar-crown]');
-          const props=await image.evaluate(async n=>{await n.decode();const r=n.getBoundingClientRect();return {w:r.width,h:r.height,natural:[n.naturalWidth,n.naturalHeight],filter:getComputedStyle(n).filter};});
+          const props=await image.evaluate(async n=>{await n.decode();const r=n.getBoundingClientRect();return {w:r.width,h:r.height,src:n.src,filter:getComputedStyle(n).filter};});
           const edge=size==='lg'?48:36;
-          assert.deepEqual([props.w,props.h], [edge,edge]);assert.deepEqual(props.natural,[edge*4,edge*4]);assert.equal(props.filter,'drop-shadow(rgba(0, 0, 0, 0.25) 0px 4px 2px)');
+          assert.deepEqual([props.w,props.h], [edge,edge]);assert.match(props.src,/\.svg$/);assert.equal(props.filter,'drop-shadow(rgba(0, 0, 0, 0.25) 0px 4px 2px)');
         }
       }
       const empty=page.locator(`#empty-${size}`);
@@ -105,13 +105,14 @@ for (const size of ['lg','sm']) {
           const root=page.locator(`#${size}-${current}-true-0`);
           const actual=await root.locator('[data-avatar-crown]').evaluate(async n=>{
             await n.decode();const css=getComputedStyle(n),frame=getComputedStyle(n.parentElement),rect=n.getBoundingClientRect();
-            const canvas=document.createElement('canvas');canvas.width=n.naturalWidth;canvas.height=n.naturalHeight;
-            const context=canvas.getContext('2d');context.drawImage(n,0,0);const {data}=context.getImageData(0,0,canvas.width,canvas.height);
-            return {size:[rect.width,rect.height],source:[n.naturalWidth,n.naturalHeight],background:[css.backgroundColor,frame.backgroundColor],shadow:css.filter,boxShadow:css.boxShadow,offset:[css.left,css.top],corners:[3,(canvas.width-1)*4+3,((canvas.height-1)*canvas.width)*4+3,(canvas.width*canvas.height-1)*4+3].map(i=>data[i])};
+            const canvas=document.createElement('canvas');canvas.width=rect.width*devicePixelRatio;canvas.height=rect.height*devicePixelRatio;
+            const context=canvas.getContext('2d');context.drawImage(n,0,0,canvas.width,canvas.height);const {data}=context.getImageData(0,0,canvas.width,canvas.height);
+            const alpha=data.filter((_,i)=>i%4===3);
+            return {size:[rect.width,rect.height],opaque:alpha.includes(255),partial:alpha.some(a=>a>0&&a<255),background:[css.backgroundColor,frame.backgroundColor],shadow:css.filter,boxShadow:css.boxShadow,offset:[css.left,css.top],corners:[3,(canvas.width-1)*4+3,((canvas.height-1)*canvas.width)*4+3,(canvas.width*canvas.height-1)*4+3].map(i=>data[i])};
           });
           const edge=size==='lg'?48:36;
           assert.deepEqual(actual.size,[edge*zoom,edge*zoom]);
-          assert.ok(actual.source[0]>=actual.size[0]*2,'PNG must supply enough pixels for DPR2 at this zoom');
+          assert.ok(actual.opaque && actual.partial, 'crown has visible artwork and antialiased edges');
           assert.deepEqual(actual.background,['rgba(0, 0, 0, 0)','rgba(0, 0, 0, 0)']);
           assert.deepEqual(actual.corners,[0,0,0,0]);
           assert.deepEqual(actual.offset,['0px','0px']);
