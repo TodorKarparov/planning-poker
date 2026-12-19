@@ -30,9 +30,10 @@ export function updateYourCard(button: HTMLButtonElement, update: YourCardUpdate
   if (update.disabled !== undefined) button.disabled = update.disabled;
   const hint = root.querySelector<HTMLElement>('[data-your-card-hint]');
   if (hint) {
-    hint.setAttribute('aria-hidden', String(!button.disabled));
+    const showHint = button.disabled && !!hint.textContent?.trim();
+    hint.setAttribute('aria-hidden', String(!showHint));
     const descriptions = new Set((button.dataset.yourCardDescription ?? '').split(/\s+/).filter(Boolean));
-    if (button.disabled && hint.textContent?.trim()) descriptions.add(hint.id);
+    if (showHint) descriptions.add(hint.id);
     if (descriptions.size) button.setAttribute('aria-describedby', [...descriptions].join(' '));
     else button.removeAttribute('aria-describedby');
   }

@@ -22,9 +22,9 @@ import YourCard from 'planning-poker-design-library/components/YourCard.astro';
 - `disabled`: native boolean, default true to match Figma's initial state. It never
   clears a selected value. Disabled numbered artwork remains undimmed.
 - `label`: default “Your card”.
-- `hint`: default “Available once voting starts”. Shown while disabled; reserve
-  one line in Large or two in Small. Use suitable short application copy for
-  disconnection, revealed votes, or other reasons voting is unavailable.
+- `hint`: default “Available once voting starts”. Shown only while disabled
+  with nonblank text. An empty hint keeps the label next to the card, including
+  after reveal. Allow one line in Large or two in Small.
 - `type`: native button type, default `button`; explicit submit is supported.
 - Native attributes, `id`, ARIA, `data-*`, and caller `class` / `class:list` are
   forwarded to the button. IDs are generated when absent. External descriptions
